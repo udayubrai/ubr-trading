@@ -1,0 +1,3410 @@
+{
+  "generated": "2026-12-08T12:44",
+  "method": "expanding walk-forward",
+  "train": [
+    "2016-12-08",
+    "each test year uses only earlier years"
+  ],
+  "test": [
+    "2019",
+    "2026"
+  ],
+  "rules": {
+    "min_test": 50,
+    "min_test_avgR": 0.05,
+    "min_test_pf": 1.1,
+    "min_positive_years": 0.6
+  },
+  "strategies": {
+    "55-Day Breakout | Days": {
+      "params": {
+        "setup": "55-Day Breakout",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Close above 55-day high on \u22651.5\u00d7 average volume, above EMA200 (Turtle/Darvas style)",
+      "validated": false,
+      "robust_share": 0.17,
+      "positive_years": 0.25,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 347,
+          "avgR": -0.056
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "ema5"
+          ],
+          "n": 655,
+          "avgR": -0.039
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "1.5",
+            "3R"
+          ],
+          "n": 767,
+          "avgR": 0.034
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "1.5",
+            "3R"
+          ],
+          "n": 477,
+          "avgR": -0.119
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 836,
+          "avgR": 0.091
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 635,
+          "avgR": -0.049
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 408,
+          "avgR": -0.036
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 348,
+          "avgR": -0.082
+        }
+      ],
+      "train": {
+        "n": 4183,
+        "avgR": 0.002,
+        "win": 47.1,
+        "pf": 1.01,
+        "days": 9.6,
+        "ret": 0.45,
+        "gross": 0.037
+      },
+      "test": {
+        "n": 4473,
+        "avgR": -0.017,
+        "win": 44.8,
+        "pf": 0.93,
+        "days": 8.3,
+        "ret": 0.22,
+        "gross": 0.019
+      }
+    },
+    "55-Day Breakout | Weeks": {
+      "params": {
+        "setup": "55-Day Breakout",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Close above 55-day high on \u22651.5\u00d7 average volume, above EMA200 (Turtle/Darvas style)",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "1.5",
+            "ema21"
+          ],
+          "n": 347,
+          "avgR": 0.026
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "1.5",
+            "ema21"
+          ],
+          "n": 655,
+          "avgR": 0.235
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 767,
+          "avgR": 0.199
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 477,
+          "avgR": -0.092
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 836,
+          "avgR": 0.505
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 635,
+          "avgR": 0.044
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 408,
+          "avgR": 0.018
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 303,
+          "avgR": -0.154
+        }
+      ],
+      "train": {
+        "n": 4994,
+        "avgR": 0.134,
+        "win": 49.3,
+        "pf": 1.34,
+        "days": 24.7,
+        "ret": 1.86,
+        "gross": 0.169
+      },
+      "test": {
+        "n": 4428,
+        "avgR": 0.154,
+        "win": 47.4,
+        "pf": 1.41,
+        "days": 23.1,
+        "ret": 2.02,
+        "gross": 0.19
+      }
+    },
+    "55-Day Breakout | Months": {
+      "params": {
+        "setup": "55-Day Breakout",
+        "hold": 60,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Close above 55-day high on \u22651.5\u00d7 average volume, above EMA200 (Turtle/Darvas style)",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "1.5",
+            "ema21"
+          ],
+          "n": 347,
+          "avgR": 0.099
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 655,
+          "avgR": 0.594
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 767,
+          "avgR": 0.386
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 477,
+          "avgR": -0.038
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 836,
+          "avgR": 0.869
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 635,
+          "avgR": 0.114
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 408,
+          "avgR": 0.027
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 295,
+          "avgR": -0.191
+        }
+      ],
+      "train": {
+        "n": 4986,
+        "avgR": 0.295,
+        "win": 48.3,
+        "pf": 1.61,
+        "days": 40.6,
+        "ret": 3.75,
+        "gross": 0.33
+      },
+      "test": {
+        "n": 4420,
+        "avgR": 0.329,
+        "win": 48.5,
+        "pf": 1.72,
+        "days": 38.9,
+        "ret": 4.14,
+        "gross": 0.365
+      }
+    },
+    "EMA 21/50 Cross | Days": {
+      "params": {
+        "setup": "EMA 21/50 Cross",
+        "hold": 10,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "EMA21 crosses above EMA50 with ADX > 20",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 145,
+          "avgR": -0.078
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 123,
+          "avgR": 0.233
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 120,
+          "avgR": 0.105
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 176,
+          "avgR": 0.102
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 154,
+          "avgR": 0.236
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 132,
+          "avgR": -0.127
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 131,
+          "avgR": 0.002
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 174,
+          "avgR": -0.009
+        }
+      ],
+      "train": {
+        "n": 1401,
+        "avgR": 0.049,
+        "win": 52.7,
+        "pf": 1.22,
+        "days": 9.7,
+        "ret": 0.78,
+        "gross": 0.085
+      },
+      "test": {
+        "n": 1155,
+        "avgR": 0.057,
+        "win": 52.6,
+        "pf": 1.24,
+        "days": 9.5,
+        "ret": 0.85,
+        "gross": 0.097
+      }
+    },
+    "EMA 21/50 Cross | Weeks": {
+      "params": {
+        "setup": "EMA 21/50 Cross",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "EMA21 crosses above EMA50 with ADX > 20",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "ema5"
+          ],
+          "n": 145,
+          "avgR": -0.029
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "ema5"
+          ],
+          "n": 123,
+          "avgR": -0.016
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 120,
+          "avgR": 0.232
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 176,
+          "avgR": 0.214
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 154,
+          "avgR": 0.706
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 132,
+          "avgR": -0.081
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 131,
+          "avgR": 0.035
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 128,
+          "avgR": -0.274
+        }
+      ],
+      "train": {
+        "n": 1353,
+        "avgR": 0.142,
+        "win": 51.9,
+        "pf": 1.4,
+        "days": 25.9,
+        "ret": 1.69,
+        "gross": 0.178
+      },
+      "test": {
+        "n": 1109,
+        "avgR": 0.114,
+        "win": 48.1,
+        "pf": 1.35,
+        "days": 17.8,
+        "ret": 1.2,
+        "gross": 0.154
+      }
+    },
+    "EMA 21/50 Cross | Months": {
+      "params": {
+        "setup": "EMA 21/50 Cross",
+        "hold": 60,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "EMA21 crosses above EMA50 with ADX > 20",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "ema5"
+          ],
+          "n": 145,
+          "avgR": -0.029
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 123,
+          "avgR": 0.816
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 120,
+          "avgR": 0.218
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 176,
+          "avgR": 0.145
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 154,
+          "avgR": 1.405
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 132,
+          "avgR": 0.023
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 131,
+          "avgR": 0.098
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 120,
+          "avgR": -0.174
+        }
+      ],
+      "train": {
+        "n": 1347,
+        "avgR": 0.279,
+        "win": 48.5,
+        "pf": 1.6,
+        "days": 43.3,
+        "ret": 3.19,
+        "gross": 0.316
+      },
+      "test": {
+        "n": 1101,
+        "avgR": 0.326,
+        "win": 50.0,
+        "pf": 1.83,
+        "days": 36.6,
+        "ret": 3.68,
+        "gross": 0.363
+      }
+    },
+    "Liquidity Sweep Reversal | Days": {
+      "params": {
+        "setup": "Liquidity Sweep Reversal",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "Wick below 20-day swing low (stop hunt) but closes back above it, green candle, above EMA200",
+      "validated": false,
+      "robust_share": 0.2,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "ema21"
+          ],
+          "n": 113,
+          "avgR": -0.049
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 220,
+          "avgR": -0.182
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "3.0",
+            "ema21"
+          ],
+          "n": 332,
+          "avgR": -0.06
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 92,
+          "avgR": -0.131
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 162,
+          "avgR": 0.09
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 300,
+          "avgR": 0.032
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 141,
+          "avgR": 0.026
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 38,
+          "avgR": -0.144
+        }
+      ],
+      "train": {
+        "n": 1537,
+        "avgR": 0.014,
+        "win": 50.6,
+        "pf": 1.06,
+        "days": 9.5,
+        "ret": 0.69,
+        "gross": 0.055
+      },
+      "test": {
+        "n": 1398,
+        "avgR": -0.039,
+        "win": 43.1,
+        "pf": 0.84,
+        "days": 6.9,
+        "ret": -0.09,
+        "gross": 0.0
+      }
+    },
+    "Liquidity Sweep Reversal | Weeks": {
+      "params": {
+        "setup": "Liquidity Sweep Reversal",
+        "hold": 30,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Wick below 20-day swing low (stop hunt) but closes back above it, green candle, above EMA200",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 228,
+          "avgR": 0.218
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 220,
+          "avgR": 0.036
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 332,
+          "avgR": 0.385
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 92,
+          "avgR": -0.191
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 162,
+          "avgR": 0.465
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 300,
+          "avgR": 0.085
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 141,
+          "avgR": 0.087
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 36,
+          "avgR": -0.389
+        }
+      ],
+      "train": {
+        "n": 1535,
+        "avgR": 0.162,
+        "win": 50.6,
+        "pf": 1.41,
+        "days": 24.5,
+        "ret": 2.08,
+        "gross": 0.202
+      },
+      "test": {
+        "n": 1511,
+        "avgR": 0.177,
+        "win": 48.8,
+        "pf": 1.4,
+        "days": 22.6,
+        "ret": 1.96,
+        "gross": 0.222
+      }
+    },
+    "Liquidity Sweep Reversal | Months": {
+      "params": {
+        "setup": "Liquidity Sweep Reversal",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Wick below 20-day swing low (stop hunt) but closes back above it, green candle, above EMA200",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 228,
+          "avgR": 0.313
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 220,
+          "avgR": 0.284
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 427,
+          "avgR": 0.479
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 92,
+          "avgR": -0.141
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 162,
+          "avgR": 0.885
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 300,
+          "avgR": 0.22
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 141,
+          "avgR": 0.319
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 36,
+          "avgR": -0.791
+        }
+      ],
+      "train": {
+        "n": 1535,
+        "avgR": 0.34,
+        "win": 48.3,
+        "pf": 1.69,
+        "days": 39.9,
+        "ret": 3.83,
+        "gross": 0.381
+      },
+      "test": {
+        "n": 1606,
+        "avgR": 0.343,
+        "win": 44.3,
+        "pf": 1.61,
+        "days": 32.6,
+        "ret": 3.2,
+        "gross": 0.392
+      }
+    },
+    "MACD Cross in Uptrend | Days": {
+      "params": {
+        "setup": "MACD Cross in Uptrend",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "MACD crosses above signal line while Close>EMA50>EMA200",
+      "validated": false,
+      "robust_share": 0.63,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 592,
+          "avgR": -0.053
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 694,
+          "avgR": 0.126
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "1.5",
+            "2R"
+          ],
+          "n": 1127,
+          "avgR": 0.038
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "1.5",
+            "2R"
+          ],
+          "n": 431,
+          "avgR": -0.055
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "1.5",
+            "2R"
+          ],
+          "n": 817,
+          "avgR": 0.108
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "1.5",
+            "3R"
+          ],
+          "n": 976,
+          "avgR": -0.027
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "1.5",
+            "3R"
+          ],
+          "n": 463,
+          "avgR": -0.093
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 142,
+          "avgR": -0.11
+        }
+      ],
+      "train": {
+        "n": 5638,
+        "avgR": 0.017,
+        "win": 48.3,
+        "pf": 1.06,
+        "days": 9.4,
+        "ret": 0.54,
+        "gross": 0.057
+      },
+      "test": {
+        "n": 5242,
+        "avgR": 0.015,
+        "win": 47.4,
+        "pf": 1.05,
+        "days": 9.0,
+        "ret": 0.55,
+        "gross": 0.062
+      }
+    },
+    "MACD Cross in Uptrend | Weeks": {
+      "params": {
+        "setup": "MACD Cross in Uptrend",
+        "hold": 30,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "MACD crosses above signal line while Close>EMA50>EMA200",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 592,
+          "avgR": 0.101
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 694,
+          "avgR": 0.5
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1261,
+          "avgR": 0.298
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 641,
+          "avgR": -0.105
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1080,
+          "avgR": 0.517
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1121,
+          "avgR": 0.018
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 607,
+          "avgR": -0.162
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 425,
+          "avgR": -0.248
+        }
+      ],
+      "train": {
+        "n": 5634,
+        "avgR": 0.175,
+        "win": 50.0,
+        "pf": 1.42,
+        "days": 24.1,
+        "ret": 2.04,
+        "gross": 0.215
+      },
+      "test": {
+        "n": 6421,
+        "avgR": 0.17,
+        "win": 47.1,
+        "pf": 1.36,
+        "days": 21.9,
+        "ret": 1.84,
+        "gross": 0.216
+      }
+    },
+    "MACD Cross in Uptrend | Months": {
+      "params": {
+        "setup": "MACD Cross in Uptrend",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "MACD crosses above signal line while Close>EMA50>EMA200",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 592,
+          "avgR": 0.161
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 694,
+          "avgR": 0.785
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1261,
+          "avgR": 0.425
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 431,
+          "avgR": -0.16
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 817,
+          "avgR": 0.786
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1121,
+          "avgR": 0.036
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 463,
+          "avgR": 0.013
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 138,
+          "avgR": -0.576
+        }
+      ],
+      "train": {
+        "n": 5634,
+        "avgR": 0.309,
+        "win": 46.3,
+        "pf": 1.59,
+        "days": 38.4,
+        "ret": 3.44,
+        "gross": 0.35
+      },
+      "test": {
+        "n": 5517,
+        "avgR": 0.311,
+        "win": 44.9,
+        "pf": 1.57,
+        "days": 35.7,
+        "ret": 3.16,
+        "gross": 0.355
+      }
+    },
+    "NR7 Breakout | Days": {
+      "params": {
+        "setup": "NR7 Breakout",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Yesterday was the narrowest range of 7 days; today closes above it in an uptrend",
+      "validated": false,
+      "robust_share": 0.13,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 618,
+          "avgR": -0.07
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 797,
+          "avgR": 0.126
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1375,
+          "avgR": 0.022
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 777,
+          "avgR": -0.101
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1189,
+          "avgR": 0.149
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1229,
+          "avgR": -0.034
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 630,
+          "avgR": -0.063
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 165,
+          "avgR": -0.047
+        }
+      ],
+      "train": {
+        "n": 6318,
+        "avgR": 0.01,
+        "win": 48.6,
+        "pf": 1.04,
+        "days": 9.5,
+        "ret": 0.43,
+        "gross": 0.052
+      },
+      "test": {
+        "n": 6780,
+        "avgR": 0.014,
+        "win": 48.8,
+        "pf": 1.05,
+        "days": 9.5,
+        "ret": 0.47,
+        "gross": 0.056
+      }
+    },
+    "NR7 Breakout | Weeks": {
+      "params": {
+        "setup": "NR7 Breakout",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Yesterday was the narrowest range of 7 days; today closes above it in an uptrend",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 618,
+          "avgR": 0.003
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 797,
+          "avgR": 0.337
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1375,
+          "avgR": 0.249
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 777,
+          "avgR": -0.121
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1189,
+          "avgR": 0.587
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1229,
+          "avgR": 0.015
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 630,
+          "avgR": -0.034
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 461,
+          "avgR": -0.156
+        }
+      ],
+      "train": {
+        "n": 8036,
+        "avgR": 0.153,
+        "win": 48.1,
+        "pf": 1.35,
+        "days": 23.7,
+        "ret": 1.68,
+        "gross": 0.195
+      },
+      "test": {
+        "n": 7076,
+        "avgR": 0.161,
+        "win": 48.3,
+        "pf": 1.37,
+        "days": 23.3,
+        "ret": 1.76,
+        "gross": 0.203
+      }
+    },
+    "NR7 Breakout | Months": {
+      "params": {
+        "setup": "NR7 Breakout",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Yesterday was the narrowest range of 7 days; today closes above it in an uptrend",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 618,
+          "avgR": 0.073
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 797,
+          "avgR": 0.536
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1375,
+          "avgR": 0.402
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 777,
+          "avgR": -0.032
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1189,
+          "avgR": 0.887
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1229,
+          "avgR": -0.004
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 630,
+          "avgR": 0.018
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 455,
+          "avgR": -0.209
+        }
+      ],
+      "train": {
+        "n": 6293,
+        "avgR": 0.274,
+        "win": 44.5,
+        "pf": 1.5,
+        "days": 36.6,
+        "ret": 2.81,
+        "gross": 0.316
+      },
+      "test": {
+        "n": 7070,
+        "avgR": 0.278,
+        "win": 45.8,
+        "pf": 1.52,
+        "days": 35.7,
+        "ret": 2.9,
+        "gross": 0.32
+      }
+    },
+    "RS Leader 20D High | Days": {
+      "params": {
+        "setup": "RS Leader 20D High",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Beat NIFTY by >10% over 3 months and makes a fresh 20-day closing high",
+      "validated": false,
+      "robust_share": 0.0,
+      "positive_years": 0.25,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 468,
+          "avgR": -0.11
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "True",
+            "3.0",
+            "ema5"
+          ],
+          "n": 538,
+          "avgR": -0.041
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 868,
+          "avgR": 0.031
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 552,
+          "avgR": -0.057
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 907,
+          "avgR": 0.093
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 820,
+          "avgR": -0.043
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 450,
+          "avgR": -0.042
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 537,
+          "avgR": -0.077
+        }
+      ],
+      "train": {
+        "n": 4630,
+        "avgR": -0.002,
+        "win": 46.5,
+        "pf": 0.99,
+        "days": 9.6,
+        "ret": 0.37,
+        "gross": 0.033
+      },
+      "test": {
+        "n": 5140,
+        "avgR": -0.017,
+        "win": 45.0,
+        "pf": 0.93,
+        "days": 8.7,
+        "ret": 0.17,
+        "gross": 0.017
+      }
+    },
+    "RS Leader 20D High | Weeks": {
+      "params": {
+        "setup": "RS Leader 20D High",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Beat NIFTY by >10% over 3 months and makes a fresh 20-day closing high",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "ema5"
+          ],
+          "n": 386,
+          "avgR": -0.056
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "True",
+            "3.0",
+            "ema5"
+          ],
+          "n": 538,
+          "avgR": -0.041
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 868,
+          "avgR": 0.308
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 552,
+          "avgR": -0.11
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 907,
+          "avgR": 0.566
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 820,
+          "avgR": 0.045
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 450,
+          "avgR": 0.06
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 504,
+          "avgR": -0.107
+        }
+      ],
+      "train": {
+        "n": 6017,
+        "avgR": 0.154,
+        "win": 50.7,
+        "pf": 1.39,
+        "days": 24.8,
+        "ret": 2.14,
+        "gross": 0.189
+      },
+      "test": {
+        "n": 5025,
+        "avgR": 0.136,
+        "win": 48.6,
+        "pf": 1.4,
+        "days": 20.3,
+        "ret": 1.77,
+        "gross": 0.171
+      }
+    },
+    "RS Leader 20D High | Months": {
+      "params": {
+        "setup": "RS Leader 20D High",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Beat NIFTY by >10% over 3 months and makes a fresh 20-day closing high",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "3.0",
+            "ema21"
+          ],
+          "n": 386,
+          "avgR": -0.119
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 807,
+          "avgR": 0.695
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 868,
+          "avgR": 0.54
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 552,
+          "avgR": -0.052
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 907,
+          "avgR": 0.945
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 820,
+          "avgR": 0.062
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 450,
+          "avgR": 0.114
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 483,
+          "avgR": -0.134
+        }
+      ],
+      "train": {
+        "n": 4621,
+        "avgR": 0.321,
+        "win": 47.4,
+        "pf": 1.65,
+        "days": 39.9,
+        "ret": 4.0,
+        "gross": 0.356
+      },
+      "test": {
+        "n": 5273,
+        "avgR": 0.351,
+        "win": 48.1,
+        "pf": 1.77,
+        "days": 38.7,
+        "ret": 4.51,
+        "gross": 0.385
+      }
+    },
+    "RSI-2 Mean Reversion | Days": {
+      "params": {
+        "setup": "RSI-2 Mean Reversion",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Long-term uptrend (above EMA200) and 2-period RSI below 10 (short-term oversold)",
+      "validated": false,
+      "robust_share": 0.6,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "trail"
+          ],
+          "n": 943,
+          "avgR": -0.001
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 1060,
+          "avgR": 0.064
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 1573,
+          "avgR": 0.079
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 587,
+          "avgR": -0.085
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 866,
+          "avgR": 0.219
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 1433,
+          "avgR": 0.039
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 678,
+          "avgR": -0.033
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 144,
+          "avgR": -0.182
+        }
+      ],
+      "train": {
+        "n": 7485,
+        "avgR": 0.054,
+        "win": 48.9,
+        "pf": 1.14,
+        "days": 8.7,
+        "ret": 0.78,
+        "gross": 0.114
+      },
+      "test": {
+        "n": 7284,
+        "avgR": 0.046,
+        "win": 50.3,
+        "pf": 1.14,
+        "days": 8.9,
+        "ret": 0.8,
+        "gross": 0.097
+      }
+    },
+    "RSI-2 Mean Reversion | Weeks": {
+      "params": {
+        "setup": "RSI-2 Mean Reversion",
+        "hold": 30,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Long-term uptrend (above EMA200) and 2-period RSI below 10 (short-term oversold)",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 943,
+          "avgR": 0.152
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1060,
+          "avgR": 0.379
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 2027,
+          "avgR": 0.362
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1255,
+          "avgR": -0.124
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1379,
+          "avgR": 0.613
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1905,
+          "avgR": -0.008
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 1030,
+          "avgR": 0.065
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 780,
+          "avgR": -0.133
+        }
+      ],
+      "train": {
+        "n": 7464,
+        "avgR": 0.174,
+        "win": 50.4,
+        "pf": 1.43,
+        "days": 24.4,
+        "ret": 2.14,
+        "gross": 0.214
+      },
+      "test": {
+        "n": 10379,
+        "avgR": 0.185,
+        "win": 44.3,
+        "pf": 1.34,
+        "days": 19.7,
+        "ret": 1.64,
+        "gross": 0.24
+      }
+    },
+    "RSI-2 Mean Reversion | Months": {
+      "params": {
+        "setup": "RSI-2 Mean Reversion",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Long-term uptrend (above EMA200) and 2-period RSI below 10 (short-term oversold)",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 943,
+          "avgR": 0.305
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1060,
+          "avgR": 0.642
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 1573,
+          "avgR": 0.549
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 587,
+          "avgR": -0.206
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 866,
+          "avgR": 0.961
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 1433,
+          "avgR": 0.165
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 678,
+          "avgR": 0.112
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 123,
+          "avgR": -0.677
+        }
+      ],
+      "train": {
+        "n": 7464,
+        "avgR": 0.344,
+        "win": 48.2,
+        "pf": 1.69,
+        "days": 39.1,
+        "ret": 3.9,
+        "gross": 0.385
+      },
+      "test": {
+        "n": 7263,
+        "avgR": 0.382,
+        "win": 47.0,
+        "pf": 1.73,
+        "days": 35.7,
+        "ret": 3.82,
+        "gross": 0.427
+      }
+    },
+    "Squeeze Breakout | Days": {
+      "params": {
+        "setup": "Squeeze Breakout",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "Bollinger width in bottom 20% (volatility contraction), then close above upper band on volume",
+      "validated": false,
+      "robust_share": 0.0,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "ema21"
+          ],
+          "n": 374,
+          "avgR": -0.042
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "ema21"
+          ],
+          "n": 565,
+          "avgR": 0.173
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 583,
+          "avgR": 0.104
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 394,
+          "avgR": -0.154
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 483,
+          "avgR": 0.09
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 380,
+          "avgR": -0.254
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 371,
+          "avgR": -0.157
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 121,
+          "avgR": -0.181
+        }
+      ],
+      "train": {
+        "n": 3457,
+        "avgR": -0.004,
+        "win": 48.0,
+        "pf": 0.99,
+        "days": 9.2,
+        "ret": 0.35,
+        "gross": 0.039
+      },
+      "test": {
+        "n": 3271,
+        "avgR": -0.016,
+        "win": 45.8,
+        "pf": 0.96,
+        "days": 8.6,
+        "ret": 0.35,
+        "gross": 0.032
+      }
+    },
+    "Squeeze Breakout | Weeks": {
+      "params": {
+        "setup": "Squeeze Breakout",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Bollinger width in bottom 20% (volatility contraction), then close above upper band on volume",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 374,
+          "avgR": 0.026
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 565,
+          "avgR": 0.414
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 615,
+          "avgR": 0.324
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 515,
+          "avgR": -0.129
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 591,
+          "avgR": 0.414
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 427,
+          "avgR": -0.261
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 463,
+          "avgR": -0.185
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 270,
+          "avgR": -0.306
+        }
+      ],
+      "train": {
+        "n": 4266,
+        "avgR": 0.1,
+        "win": 46.6,
+        "pf": 1.21,
+        "days": 22.8,
+        "ret": 1.31,
+        "gross": 0.142
+      },
+      "test": {
+        "n": 3820,
+        "avgR": 0.089,
+        "win": 43.2,
+        "pf": 1.17,
+        "days": 19.4,
+        "ret": 1.12,
+        "gross": 0.142
+      }
+    },
+    "Squeeze Breakout | Months": {
+      "params": {
+        "setup": "Squeeze Breakout",
+        "hold": 60,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Bollinger width in bottom 20% (volatility contraction), then close above upper band on volume",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 374,
+          "avgR": 0.054
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 565,
+          "avgR": 0.554
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 615,
+          "avgR": 0.5
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 515,
+          "avgR": -0.11
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 591,
+          "avgR": 0.796
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 427,
+          "avgR": -0.109
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 463,
+          "avgR": -0.175
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 260,
+          "avgR": -0.415
+        }
+      ],
+      "train": {
+        "n": 4256,
+        "avgR": 0.219,
+        "win": 42.4,
+        "pf": 1.38,
+        "days": 35.2,
+        "ret": 2.39,
+        "gross": 0.262
+      },
+      "test": {
+        "n": 3810,
+        "avgR": 0.215,
+        "win": 42.7,
+        "pf": 1.37,
+        "days": 31.2,
+        "ret": 2.18,
+        "gross": 0.261
+      }
+    },
+    "Supertrend Flip | Days": {
+      "params": {
+        "setup": "Supertrend Flip",
+        "hold": 10,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Supertrend(10,3) flips bullish on \u22651.2\u00d7 volume",
+      "validated": false,
+      "robust_share": 0.0,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "True",
+            "1.5",
+            "3R"
+          ],
+          "n": 256,
+          "avgR": -0.086
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 326,
+          "avgR": 0.101
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 335,
+          "avgR": 0.111
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "2R"
+          ],
+          "n": 256,
+          "avgR": -0.044
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 255,
+          "avgR": 0.12
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 313,
+          "avgR": -0.133
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 395,
+          "avgR": -0.131
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 381,
+          "avgR": 0.0
+        }
+      ],
+      "train": {
+        "n": 3324,
+        "avgR": -0.002,
+        "win": 48.3,
+        "pf": 0.99,
+        "days": 9.7,
+        "ret": 0.33,
+        "gross": 0.032
+      },
+      "test": {
+        "n": 2517,
+        "avgR": -0.01,
+        "win": 48.2,
+        "pf": 0.96,
+        "days": 9.6,
+        "ret": 0.29,
+        "gross": 0.024
+      }
+    },
+    "Supertrend Flip | Weeks": {
+      "params": {
+        "setup": "Supertrend Flip",
+        "hold": 30,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Supertrend(10,3) flips bullish on \u22651.2\u00d7 volume",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "ema5"
+          ],
+          "n": 334,
+          "avgR": -0.011
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 326,
+          "avgR": 0.351
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 335,
+          "avgR": 0.307
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 403,
+          "avgR": -0.009
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 382,
+          "avgR": 0.539
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 380,
+          "avgR": -0.05
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 395,
+          "avgR": -0.151
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 311,
+          "avgR": -0.196
+        }
+      ],
+      "train": {
+        "n": 3254,
+        "avgR": 0.093,
+        "win": 49.2,
+        "pf": 1.24,
+        "days": 25.3,
+        "ret": 1.45,
+        "gross": 0.127
+      },
+      "test": {
+        "n": 2866,
+        "avgR": 0.096,
+        "win": 48.6,
+        "pf": 1.27,
+        "days": 22.2,
+        "ret": 1.51,
+        "gross": 0.131
+      }
+    },
+    "Supertrend Flip | Months": {
+      "params": {
+        "setup": "Supertrend Flip",
+        "hold": 60,
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Supertrend(10,3) flips bullish on \u22651.2\u00d7 volume",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "3.0",
+            "ema21"
+          ],
+          "n": 334,
+          "avgR": 0.018
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "ema21"
+          ],
+          "n": 326,
+          "avgR": 0.326
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 335,
+          "avgR": 0.355
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 403,
+          "avgR": -0.022
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 382,
+          "avgR": 0.956
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 380,
+          "avgR": -0.021
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 395,
+          "avgR": -0.14
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 293,
+          "avgR": -0.212
+        }
+      ],
+      "train": {
+        "n": 3236,
+        "avgR": 0.178,
+        "win": 45.4,
+        "pf": 1.35,
+        "days": 41.7,
+        "ret": 2.53,
+        "gross": 0.212
+      },
+      "test": {
+        "n": 2848,
+        "avgR": 0.162,
+        "win": 42.8,
+        "pf": 1.35,
+        "days": 35.3,
+        "ret": 2.06,
+        "gross": 0.197
+      }
+    },
+    "Trend Pullback | Days": {
+      "params": {
+        "setup": "Trend Pullback",
+        "hold": 10,
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Uptrend (Close>EMA50>EMA200), dip to EMA21, today closes above yesterday's high, RSI 40-60",
+      "validated": false,
+      "robust_share": 0.77,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 641,
+          "avgR": -0.068
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 649,
+          "avgR": 0.106
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 994,
+          "avgR": 0.144
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 440,
+          "avgR": -0.019
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 699,
+          "avgR": 0.223
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 921,
+          "avgR": -0.012
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 503,
+          "avgR": -0.106
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "2.0",
+            "3R"
+          ],
+          "n": 174,
+          "avgR": -0.202
+        }
+      ],
+      "train": {
+        "n": 5377,
+        "avgR": 0.055,
+        "win": 48.4,
+        "pf": 1.14,
+        "days": 8.7,
+        "ret": 0.73,
+        "gross": 0.116
+      },
+      "test": {
+        "n": 5021,
+        "avgR": 0.043,
+        "win": 48.5,
+        "pf": 1.11,
+        "days": 8.7,
+        "ret": 0.72,
+        "gross": 0.102
+      }
+    },
+    "Trend Pullback | Weeks": {
+      "params": {
+        "setup": "Trend Pullback",
+        "hold": 30,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Uptrend (Close>EMA50>EMA200), dip to EMA21, today closes above yesterday's high, RSI 40-60",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 641,
+          "avgR": -0.057
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "3.0",
+            "2R"
+          ],
+          "n": 649,
+          "avgR": 0.366
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1139,
+          "avgR": 0.325
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 440,
+          "avgR": -0.147
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 699,
+          "avgR": 0.478
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 921,
+          "avgR": 0.047
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 503,
+          "avgR": -0.094
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "False",
+            "3.0",
+            "3R"
+          ],
+          "n": 499,
+          "avgR": -0.299
+        }
+      ],
+      "train": {
+        "n": 5365,
+        "avgR": 0.162,
+        "win": 49.1,
+        "pf": 1.38,
+        "days": 23.9,
+        "ret": 1.96,
+        "gross": 0.204
+      },
+      "test": {
+        "n": 5491,
+        "avgR": 0.125,
+        "win": 46.0,
+        "pf": 1.26,
+        "days": 21.5,
+        "ret": 1.5,
+        "gross": 0.173
+      }
+    },
+    "Trend Pullback | Months": {
+      "params": {
+        "setup": "Trend Pullback",
+        "hold": 60,
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Uptrend (Close>EMA50>EMA200), dip to EMA21, today closes above yesterday's high, RSI 40-60",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "False",
+            "2.0",
+            "2R"
+          ],
+          "n": 641,
+          "avgR": 0.017
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 649,
+          "avgR": 0.724
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "False",
+            "2.0",
+            "3R"
+          ],
+          "n": 1139,
+          "avgR": 0.438
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 440,
+          "avgR": -0.124
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 699,
+          "avgR": 0.83
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 921,
+          "avgR": 0.158
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 503,
+          "avgR": -0.058
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "True",
+            "3.0",
+            "3R"
+          ],
+          "n": 162,
+          "avgR": -0.759
+        }
+      ],
+      "train": {
+        "n": 5365,
+        "avgR": 0.297,
+        "win": 45.7,
+        "pf": 1.56,
+        "days": 37.7,
+        "ret": 3.29,
+        "gross": 0.339
+      },
+      "test": {
+        "n": 5154,
+        "avgR": 0.291,
+        "win": 42.7,
+        "pf": 1.5,
+        "days": 31.1,
+        "ret": 2.65,
+        "gross": 0.341
+      }
+    }
+  }
+}

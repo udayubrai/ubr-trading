@@ -1,0 +1,73 @@
+﻿"""Market-data layer: daily OHLCV + fundamentals from Yahoo Finance, cached per day."""
+import hashlib
+import json
+import pickle
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+import yfinance as yf
+
+CACHE = Path(__file__).parent / "cache"
+CACHE.mkdir(exist_ok=True)
+
+
+def _today() -> str:
+    return date.today().isoformat()
+
+
+def get_prices(tickers: list[str], period: str = "3y", refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """Returns {ticker: OHLCV DataFrame}. Cached for the current day."""
+    digest = hashlib.md5(",".join(sorted(tickers)).encode()).hexdigest()[:10]
+    key = CACHE / f"prices_{_today()}_{period}_{digest}.pkl"
+    if key.exists() and not refresh:
+        return pickle.loads(key.read_bytes())
+
+    raw = yf.download(tickers, period=period, interval="1d", group_by="ticker",
+                      auto_adjust=True, progress=False, threads=True)
+    out = {}
+    for t in tickers:
+        try:
+            df = raw[t] if len(tickers) > 1 else raw
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(-1)
+            df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+            if len(df) >= 150:
+                out[t] = df
+        except (KeyError, ValueError):
+            continue
+    key.write_bytes(pickle.dumps(out))
+    return out
+
+
+FUND_KEYS = {
+    "marketCap": "MarketCap", "trailingPE": "PE", "forwardPE": "FwdPE",
+    "priceToBook": "PB", "returnOnEquity": "ROE", "debtToEquity": "DebtEq",
+    "revenueGrowth": "RevGrowth", "earningsGrowth": "EPSGrowth",
+    "profitMargins": "NetMargin", "operatingMargins": "OpMargin",
+    "currentRatio": "CurrentRatio", "heldPercentInsiders": "PromoterHold",
+    "heldPercentInstitutions": "InstHold", "dividendYield": "DivYield",
+    "pegRatio": "PEG", "freeCashflow": "FCF", "longName": "Name",
+}
+
+
+def _fetch_info(t: str) -> dict:
+    try:
+        info = yf.Ticker(t).info or {}
+    except Exception:
+        info = {}
+    return {v: info.get(k) for k, v in FUND_KEYS.items()}
+
+
+def get_fundamentals(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
+    key = CACHE / f"fund_{_today()}.json"
+    cached = json.loads(key.read_text()) if key.exists() and not refresh else {}
+    missing = [t for t in tickers if t not in cached]
+    if missing:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for t, info in zip(missing, ex.map(_fetch_info, missing)):
+                cached[t] = info
+        key.write_text(json.dumps(cached))
+    return pd.DataFrame({t: cached[t] for t in tickers}).T
+

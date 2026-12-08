@@ -1,0 +1,12 @@
+# personal trading data — never commit
+positions.csv
+*.xlsx
+*.xlsm
+
+# generated / cached
+cache/
+reports/
+__pycache__/
+*.pyc
+.venv/
+venv/
