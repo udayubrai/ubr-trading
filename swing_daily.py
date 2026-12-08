@@ -142,102 +142,101 @@ def pick(sig, open_pos, a):
 
 # -------------------------------------------------------------------------- report
 def build_html(ctx):
+    from theme import HORIZON_COLOR, chips, esc, fmt, icon, ladder, page, sc, sector_badge, slug, table
     a, sp, pos, sig, buys = ctx["args"], ctx["params"], ctx["pos"], ctx["sig"], ctx["buys"]
     reg = ctx["regime"]
-    strat = pd.DataFrame([dict(Strategy=k, Validated=v["validated"], Rule=v["rule"],
-                               MarketFilter=v["params"]["market_filter"], StopATR=v["params"]["stop_atr"],
-                               Exit=v["params"]["exit"], TrainTrades=v["train"]["n"], TrainAvgR=v["train"]["avgR"],
-                               TestTrades=v["test"]["n"], AvgNetR=v["test"]["avgR"], TestWin=v["test"]["win"],
-                               TestPF=v["test"]["pf"], AvgDays=v["test"]["days"], AvgRetPct=v["test"]["ret"],
+    strat = pd.DataFrame([dict(Strategy=k, Validated=v["validated"], MarketFilter=v["params"]["market_filter"],
+                               StopATR=v["params"]["stop_atr"], Exit=v["params"]["exit"],
+                               OOS_Trades=v["test"]["n"], AvgNetR=v["test"]["avgR"], WinPct=v["test"]["win"],
+                               PF=v["test"]["pf"], AvgDays=v["test"]["days"], AvgRetPct=v["test"]["ret"],
                                PositiveYears=v.get("positive_years"),
                                Last2Years=", ".join(f"{f['year']}: {f['avgR']:+.2f}R" for f in v.get("folds", [])[-2:]),
-                               Robust=v["robust_share"]) for k, v in sp["strategies"].items()])
+                               Rule=v["rule"]) for k, v in sp["strategies"].items()])
     strat = strat.sort_values(["Validated", "AvgNetR"], ascending=False)
-
-    # ---- step-by-step action list
-    steps = []
-    if len(pos):
-        sells = pos[pos.Action.str.startswith("SELL")]
-        raises = pos[pos.Action.str.contains("raise")]
-        steps.append(f"<li><b>Exits:</b> {len(sells)} position(s) to sell: "
-                     + (", ".join(f"{r.Ticker} ({r.Action})" for _, r in sells.iterrows()) or "none") + "</li>")
-        steps.append(f"<li><b>Stop-loss updates:</b> "
-                     + (", ".join(f"{r.Ticker} → {r.CurrentStop}" for _, r in raises.iterrows()) or "none")
-                     + ". Modify your GTT/SL orders.</li>")
-    else:
-        steps.append("<li><b>Exits:</b> no open positions recorded in positions.csv.</li>")
-    if len(buys):
-        steps.append("<li><b>New buys for tomorrow:</b> " + ", ".join(
-            f"{r.Ticker} ×{r.Qty} (limit {r.BuyLimit}, SL {r.Stop})" for _, r in buys.iterrows())
-            + ". Place a limit buy at the open. If the open is above the limit, skip the trade.</li>")
-    else:
-        steps.append("<li><b>New buys:</b> none today. Cash is a position.</li>")
-    steps.append("<li>After each buy fills, place a <b>GTT stop-loss</b> (and a target where one is given), then add the row "
-                 "to positions.csv. A ready-made row is in today's swing_orders CSV.</li>")
-
-    figs, cards = {}, []
-    for i, (_, r) in enumerate(buys.iterrows()):
-        fid = f"g{i}"
-        row = {"Entry": r.RefPrice, "StopLoss": r.Stop, "Target1": r.Target if r.Target else r.Ref2R,
-               "Target2": round(r.RefPrice + 3 * (r.RefPrice - r.Stop), 2)}
-        figs[fid] = json.loads(trade_chart(ctx["frames"][r.Ticker], row).to_json())
-        cards.append(f'<details data-fig="{fid}"><summary><b>{r.Ticker}</b> · {r.Strategy} · {r.Horizon}'
-                     f' <span class="badge ok">score {r.Score}</span></summary><p>'
-                     f'<b>Buy</b> {r.Qty} shares at tomorrow\'s open, limit ≤ {r.BuyLimit} (ref close {r.RefPrice})<br>'
-                     f'<b>Stop-loss</b> {r.Stop} ({r.StopPct}% · risk ₹{r.RiskINR:,.0f}) · <b>Target</b> '
-                     f'{r.Target or "none (rule-based exit)"}<br><b>Exit rule</b> {r.ExitRule} · '
-                     f'<b>Sell anyway after</b> {r.MaxHoldDays} trading days<br>'
-                     f'<b>Rule</b> {html_escape(sp["strategies"][r.Strategy]["rule"])}<br>'
-                     f'Strategy out-of-sample: {r.StrategyTestR}R per trade, {r.StrategyWin}% win · this stock\'s '
-                     f'history: {r.StockTrades} trades, avg {r.StockAvgR}R</p>'
-                     f'<div id="{fid}" style="min-height:600px"></div></details>')
-
-    buy_cols = ["Ticker", "Strategy", "Horizon", "Score", "RefPrice", "BuyLimit", "Stop", "StopPct", "Target",
-                "MaxHoldDays", "Qty", "Capital", "RiskINR", "StrategyTestR", "StockTrades", "StockAvgR"]
-    sig_cols = ["Ticker", "Sector", "Strategy", "Validated", "Score", "RefPrice", "BuyLimit", "Stop", "Target",
-                "MaxHoldDays", "Qty", "StrategyTestR", "StockAvgR", "RS_vs_Nifty", "RSI"]
-    pos_cols = ["Ticker", "Strategy", "EntryDate", "EntryPrice", "Qty", "Close", "PnLPct", "PnL", "R_now",
-                "DaysHeld", "MaxHoldDays", "CurrentStop", "Target", "Action"]
     nval = int(strat.Validated.sum())
+
     vs = [v for v in sp["strategies"].values() if v["validated"] and v.get("folds")]
     cy = max((f["year"] for v in vs for f in v["folds"]), default=None)
     neg = [v for v in vs if v["folds"][-1]["year"] == cy and v["folds"][-1]["avgR"] < 0]
-    health = (f'<p class="note"><b>Strategy health warning:</b> {len(neg)} of {len(vs)} validated strategies are losing '
-              f'money in {cy} so far. These setups earn most in trending years and give some back in choppy ones '
-              f'(as in 2022). Until this recovers, <b>halve your risk per trade</b> (use --risk-pct {a.risk_pct / 2:g}) '
-              f'and prefer the strategies with the best Last2Years.</p>') if vs and len(neg) > len(vs) / 2 else ""
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daily Swing Report · {ctx['asof']}</title><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<style>{CSS} ol li{{margin:6px 0}}</style></head><body>
-<header><h1>Daily swing report: delivery trades held days to months</h1><div class="muted">Data up to the close of
-{ctx['asof']} · generated {datetime.now(IST):%d %b %Y %H:%M} IST · capital ₹{a.capital:,.0f}, risk {a.risk_pct}% per trade,
-max {a.max_positions} positions · educational tool, not investment advice</div></header><main>
+    health = (f'<div class="banner">⚠️ <b>Strategy health:</b> {len(neg)} of {len(vs)} validated strategies are losing money '
+              f'in {cy} so far. They earn most in trending years and give some back in choppy ones (as in 2022). Until this '
+              f'recovers, <b>halve your risk per trade</b> (<code style="white-space:nowrap">--risk-pct {a.risk_pct / 2:g}</code>) and favour strategies with the '
+              f'best recent years.</div>') if vs and len(neg) > len(vs) / 2 else ""
+    regime_col = {"Uptrend": "#15803d", "Downtrend": "#b91c1c"}.get(reg, "#d97706")
+
+    # ---- action steps
+    sells = pos[pos.Action.str.startswith("SELL")] if len(pos) else pos
+    raises = pos[pos.Action.str.contains("raise")] if len(pos) else pos
+    step_html = [
+        ("#b91c1c", "Sell", (", ".join(f"<b>{esc(r.Ticker)}</b>" for _, r in sells.iterrows()) + " at tomorrow's open, or "
+                             "check that your GTT already filled") if len(sells) else
+         ("Nothing to sell today." if len(pos) else "No open positions recorded in positions.csv.")),
+        ("#d97706", "Raise stop-losses", ", ".join(f"<b>{esc(r.Ticker)}</b> → ₹{r.CurrentStop}" for _, r in raises.iterrows())
+         if len(raises) else "No stop-loss changes today."),
+        ("#15803d", "Buy tomorrow", (f"{len(buys)} limit orders at the 09:15 open. Skip any stock that opens above its buy limit.")
+         if len(buys) else "No validated signals today. Cash is a position."),
+        ("#1d4ed8", "Protect & log", "As each buy fills, place a GTT stop-loss and target on Kite, then add the row to positions.csv."),
+    ]
+    steps = "".join(f'<div class="step" style="--kc:{c}"><h4>{t}</h4><p>{d}</p></div>' for c, t, d in step_html)
+
+    # ---- buy cards
+    figs, cards = {}, []
+    for i, (_, r) in enumerate(buys.iterrows()):
+        fid = f"g{i}"
+        t2 = round(r.RefPrice + 3 * (r.RefPrice - r.Stop), 2)
+        row = {"Entry": r.RefPrice, "StopLoss": r.Stop, "Target1": r.Target if pd.notna(r.Target) else r.Ref2R, "Target2": t2}
+        figs[fid] = json.loads(trade_chart(ctx["frames"][r.Ticker], row).to_json())
+        hz = r.Horizon.split(" ")[0]
+        setup = r.Strategy.split(" | ")[0]
+        stock_hist = (f"{r.StockTrades} past trades, avg {r.StockAvgR:+.2f}R" if r.StockTrades else "no past trades")
+        cards.append(f"""<div class="card" style="--sc:{sc(r.Sector)}" data-sector="{slug(r.Sector)}"
+data-search="{esc(f'{r.Ticker} {r.Sector} {r.Strategy}').lower()}"><div class="top"></div><div class="body">
+<div class="row1"><div class="tick">{esc(r.Ticker.replace('.NS', ''))}</div>
+<div class="px" style="text-align:right;white-space:nowrap">Buy ≤ <b>₹{fmt(r.BuyLimit)}</b></div></div>
+<div class="row1" style="align-items:center">{sector_badge(r.Sector)}
+<span class="px" style="white-space:nowrap">Qty <b>{r.Qty}</b> · ₹{r.Capital:,.0f}</span></div>
+<div class="tags"><span class="tag" style="--tc:#0f766e">{esc(setup)}</span>
+<span class="tag" style="--tc:{HORIZON_COLOR.get(hz, '#475569')}">⏱ {esc(r.Horizon)}</span>
+<span class="tag" style="--tc:#15803d">+{r.StrategyTestR:.2f}R/trade</span></div>
+{ladder(r.RefPrice, r.Stop, r.Target if pd.notna(r.Target) else None, None, entry_label="Ref close")}
+<div class="foot"><span>Risk ₹{r.RiskINR:,.0f} ({r.StopPct}%) · max {r.MaxHoldDays} days</span><span>{esc(stock_hist)}</span></div>
+<p class="muted" style="margin:0;font-size:12px">{esc(r.ExitRule)}</p>
+<div class="foot"><span>RS vs NIFTY {r.RS_vs_Nifty:+.1f}% · RSI {r.RSI}</span>
+<button class="btn" data-chart="{fid}" data-title="{esc(r.Ticker)} · {esc(r.Strategy)}">📈 Chart</button></div>
+</div></div>""")
+
+    counts = sorted({(s, int((sig.Sector == s).sum())) for s in sig.Sector.unique()}, key=lambda x: -x[1]) if len(sig) else []
+    sig_cols = ["Ticker", "Strategy", "Sector", "Validated", "Score", "RefPrice", "BuyLimit", "Stop", "Target",
+                "MaxHoldDays", "Qty", "StrategyTestR", "StockAvgR", "RS_vs_Nifty", "RSI"]
+    pos_cols = ["Ticker", "Strategy", "Action", "EntryDate", "EntryPrice", "Qty", "Close", "PnLPct", "PnL", "R_now",
+                "DaysHeld", "MaxHoldDays", "CurrentStop", "Target"]
+    pos_html = (table(pos[pos_cols], pos_cols, pill_col="Action", signed=("PnLPct", "PnL", "R_now")) if len(pos) else
+                '<div class="banner ok">positions.csv is empty. After a buy fills, copy its row from '
+                f'reports/swing_orders_{ctx["asof"]}.csv and fill in the real date and price.</div>')
+    body = f"""
 <div class="kpis">
-<div class="kpi">NIFTY regime<b>{reg}</b></div>
-<div class="kpi">Validated strategies<b>{nval} / {len(strat)}</b><span class="muted">profitable after costs in unseen years</span></div>
-<div class="kpi">Signals today<b>{len(sig)}</b><span class="muted">{int(sig.Validated.sum()) if len(sig) else 0} from validated strategies</span></div>
-<div class="kpi">Open positions<b>{len(pos)}</b></div></div>{health}
-<section><h2>Today's action list</h2><ol>{''.join(steps)}</ol></section>
-<nav><a href="#buys">New buys</a><a href="#pos">Open positions</a><a href="#signals">All signals</a><a href="#strat">Strategies</a></nav>
-<section id="buys"><h2>New buys for tomorrow</h2><p class="muted">Best validated strategy per stock, at most 2 per sector,
-up to your free position slots. Quantity is sized so that hitting the stop loses {a.risk_pct}% of capital, with at most 20% of capital in one stock.</p>
-{_table(buys[buy_cols]) if len(buys) else '<p>No validated signals today.</p>'}{''.join(cards)}</section>
-<section id="pos"><h2>Open positions (from positions.csv)</h2>{_table(pos[pos_cols]) if len(pos) else
-'<p class="muted">positions.csv is empty. Add a row each time a buy fills.</p>'}</section>
-<section id="signals"><h2>All signals today</h2><p class="muted">Faded rows come from strategies that are not validated: watch only, don't trade them.</p>
-{_table(sig[sig_cols], fade=lambda r: not r.Validated) if len(sig) else '<p>None.</p>'}</section>
-<section id="strat"><h2>Strategies: 10-year expanding walk-forward</h2><p class="muted">Each year from {sp['test'][0]} to
-{sp['test'][1]} was traded using settings chosen <b>only from the years before it</b>, and those out-of-sample years are combined below.
-AvgNetR is the average result per trade in R (1R = amount risked) after STT, stamp duty, exchange, SEBI, GST, DP charges and slippage.
-Validated means ≥ {sp['rules']['min_test_avgR']}R per trade, PF ≥ {sp['rules']['min_test_pf']}, ≥ {sp['rules']['min_test']} trades,
-and profitable in ≥ {sp['rules'].get('min_positive_years', 0.6):.0%} of test years. Results are per trade (overlapping trades are not
-capped by capital) on today's stock list, so survivorship bias makes them optimistic.</p>{_table(strat, fade=lambda r: not r.Validated)}</section>
-</main><footer>Data: Yahoo Finance daily (adjusted). Past results don't guarantee future returns. Not investment advice.</footer>
-<script>const FIGS={json.dumps(figs)};
-document.querySelectorAll('details[data-fig]').forEach(d=>d.addEventListener('toggle',()=>{{const id=d.dataset.fig,el=document.getElementById(id);
-if(d.open&&!el.dataset.done){{const f=FIGS[id];if(matchMedia('(prefers-color-scheme: dark)').matches){{f.layout.template=undefined;
-Object.assign(f.layout,{{paper_bgcolor:'#1e1e1c',plot_bgcolor:'#1e1e1c',font:{{color:'#ececea'}}}});}}
-Plotly.newPlot(el,f.data,f.layout,{{responsive:true,displaylogo:false}});el.dataset.done=1;}}}}));</script></body></html>"""
+<div class="kpi" style="--kc:{regime_col}"><span>NIFTY regime</span><b>{reg}</b><small>data up to {ctx['asof']}</small></div>
+<div class="kpi" style="--kc:#15803d"><span>New buys</span><b>{len(buys)}</b><small>of {int(sig.Validated.sum()) if len(sig) else 0} validated signals</small></div>
+<div class="kpi" style="--kc:#d97706"><span>Open positions</span><b>{len(pos)}</b><small>{len(sells)} to sell · {len(raises)} stop raises</small></div>
+<div class="kpi" style="--kc:#7c3aed"><span>Validated strategies</span><b>{nval} / {len(strat)}</b><small>10-year walk-forward after costs</small></div>
+<div class="kpi" style="--kc:#0e7490"><span>Risk per trade</span><b>{a.risk_pct}%</b><small>₹{a.capital * a.risk_pct / 100:,.0f} of ₹{a.capital:,.0f}</small></div>
+</div>{health}
+<section><h2>Today's plan</h2><div class="steps">{steps}</div></section>
+<section><h2>📌 Open positions</h2>{pos_html}</section>
+{chips(counts, "Search ticker, sector or strategy…")}
+<section data-sector-section><h2>🟢 New buys for tomorrow <small>best validated strategy per stock · max 2 per sector ·
+sized so a stop-out costs {a.risk_pct}% of capital</small></h2>
+{'<div class="grid">' + ''.join(cards) + '</div>' if cards else '<div class="banner">No validated buy signals today.</div>'}</section>
+<section data-sector-section><h2>All signals today <small>faded rows come from strategies that are not validated: watch only</small></h2>
+{table(sig, sig_cols, sector_col="Sector", fade=lambda r: not r.Validated, signed=("StrategyTestR", "StockAvgR", "RS_vs_Nifty")) if len(sig) else '<p>None.</p>'}</section>
+<section><h2>🧪 Strategy scoreboard <small>each year from {sp['test'][0]} to {sp['test'][1]} traded with settings tuned only on earlier years</small></h2>
+<p class="muted">AvgNetR = average profit per trade in R (1R = amount risked) after STT, stamp duty, exchange, SEBI, GST, DP charges and slippage.
+Validated = ≥ {sp['rules']['min_test_avgR']}R per trade, PF ≥ {sp['rules']['min_test_pf']}, ≥ {sp['rules']['min_test']} trades and
+profitable in ≥ {sp['rules'].get('min_positive_years', 0.6):.0%} of test years. Results are per trade on today's stock list, so survivorship bias makes them optimistic.</p>
+{table(strat, list(strat.columns), fade=lambda r: not r.Validated, signed=("AvgNetR", "AvgRetPct"))}</section>"""
+    sub = (f"Delivery trades held days to months · capital ₹{a.capital:,.0f} · risk {a.risk_pct}% per trade · "
+           f"max {a.max_positions} positions · generated {datetime.now(IST):%d %b %Y %H:%M} IST")
+    return page(f"Daily swing plan · {ctx['asof']}", "Daily swing report", sub, body, figs)
 
 
 def html_escape(s):
