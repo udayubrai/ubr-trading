@@ -4,7 +4,7 @@
 2. Scans all stocks for today's signals from the *validated* swing strategies (swing_params.json).
 3. Gives entry limit, stop-loss, target / exit rule, max holding days and quantity for your capital.
 
-    python swing_daily.py --capital 1000000 --risk-pct 0.5 --max-positions 20
+    python swing_daily.py --capital 1000000 --risk-pct 1.25 --max-positions 20 --min-history 0.25
 """
 import argparse
 import json
@@ -122,6 +122,7 @@ def scan(daily, nifty, strategies, a, ctx=None, qual=None):
             rows.append(dict(Ticker=t, Sector=SECTOR_OF.get(t, ""), Strategy=sid, Horizon=HOLDS[p["hold"]],
                              Validated=s["validated"], Score=round(score, 3),
                              StrategyTestR=s["test"]["avgR"], StrategyWin=s["test"]["win"],
+                             HistoryR=s["train"]["avgR"],
                              StockTrades=sn, StockAvgR=None if not sn else round(sr, 2),
                              RS_vs_Nifty=round(d.RS63.iloc[-1] * 100, 1), RSI=round(d.RSI.iloc[-1], 1),
                              MansfieldRS=round(float(d.MansfieldRS.iloc[-1]), 1),
@@ -151,12 +152,26 @@ def pick(sig, open_pos, a):
     """Best strategy per stock, max 2 per sector, up to free slots."""
     if sig.empty:
         return sig
-    v = sig[sig.Validated & (sig.Qty > 0)].drop_duplicates("Ticker")
+    v = sig[sig.Validated & (sig.Qty > 0) & (sig.HistoryR >= a.min_history)].drop_duplicates("Ticker")
     held = set(open_pos.Ticker) if len(open_pos) else set()
     v = v[~v.Ticker.isin(held)]
     slots = max(0, a.max_positions - len(held))
-    v = v.groupby("Sector", group_keys=False).head(2)
-    return v.head(slots)
+    v = v.groupby("Sector", group_keys=False).head(2).head(slots).copy()
+    # cash budget (same rule as the portfolio backtest): buys never exceed free capital; best-ranked first,
+    # later buys are scaled down or dropped. Budgeted at the buy limit (worst-case fill).
+    invested = float((open_pos.EntryPrice * open_pos.Qty).sum()) if len(open_pos) and "EntryPrice" in open_pos else 0.0
+    cash = max(0.0, a.capital - invested)
+    keep = []
+    for i, r in v.iterrows():
+        q = int(min(r.Qty, cash // r.BuyLimit))
+        if q < 1 or q < 0.25 * r.Qty:      # skip slivers; leave the cash for tomorrow
+            continue
+        cash -= q * r.BuyLimit
+        v.loc[i, "Qty"] = q
+        v.loc[i, "Capital"] = round(q * r.RefPrice, 0)
+        v.loc[i, "RiskINR"] = round(q * (r.RefPrice - r.Stop), 0)
+        keep.append(i)
+    return v.loc[keep]
 
 
 # -------------------------------------------------------------------------- report
@@ -345,9 +360,11 @@ def html_escape(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--capital", type=float, default=1_000_000)
-    ap.add_argument("--risk-pct", type=float, default=0.5)
+    ap.add_argument("--risk-pct", type=float, default=1.25)
     ap.add_argument("--max-positions", type=int, default=20)
     ap.add_argument("--min-turnover", type=float, default=10.0, help="20-day avg traded value, ₹ crore")
+    ap.add_argument("--min-history", type=float, default=0.25,
+                    help="only buy strategies whose 10-year avg net R per trade is at least this (e.g. 0.25)")
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()
     if not PARAMS.exists():

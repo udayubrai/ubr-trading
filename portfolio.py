@@ -16,7 +16,10 @@ Survivorship bias: the stock list is today's, so results are optimistic.
 
 Rule variants tested (Dec 2026, 2019-2026): 10 positions × 1% risk 9.8% CAGR / −34.5% max DD; months-only 12.8% / −32.8%;
 admit ≥ 0.20R 11.1% / −24.7%; 20 positions × 0.5% risk 13.0% / −28.5% (Sharpe 0.48); NIFTY 11.7% / −38.4% (Sharpe 0.36).
-20 × 0.5% is the default: it is a diversification choice, not a fitted parameter. See reports/portfolio_variants.csv.
+Higher-risk check (Dec 2026): results swing ±4% CAGR on tie-breaks alone, so settings were judged on neighbourhoods
+(reports/portfolio_risk_grid.csv, portfolio_risk_neighbourhood.csv). Requiring 2-3 strategies to agree did NOT improve
+trades. Strong-history strategies (≥ 0.25R on earlier years) at 0.75-1.25% risk averaged ~13-14% CAGR with ~−20…−23%
+max drawdown; 1.5%+ risk or 8-10 positions was worse. Default: --risk-pct 1.25 --max-positions 20 --admit 0.25.
 """
 import argparse
 import json
@@ -203,9 +206,9 @@ max {MAX_PER_SECTOR} per sector · full delivery costs. Average {curve.Invested.
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--capital", type=float, default=1_000_000)
-    ap.add_argument("--risk-pct", type=float, default=0.5)
+    ap.add_argument("--risk-pct", type=float, default=1.25)
     ap.add_argument("--max-positions", type=int, default=20)
-    ap.add_argument("--admit", type=float, default=ADMIT_R, help="min earlier-years avg R to trade a strategy")
+    ap.add_argument("--admit", type=float, default=0.25, help="min earlier-years avg R to trade a strategy")
     ap.add_argument("--horizons", default="10,30,60", help="holding horizons to trade, e.g. 60 = months only")
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()

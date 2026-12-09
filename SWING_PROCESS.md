@@ -54,7 +54,8 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
 ## E. Risk rules (non-negotiable)
 | Rule | Default |
 |---|---|
-| Risk per trade | 0.5% of capital (0.25% in a health warning) |
+| Risk per trade | 1.25% of capital (halve it in a health warning) |
+| Strategies traded | only those averaging ≥ 0.25R per trade over 10 years (`--min-history 0.25`) |
 | Max capital in one stock | 20% |
 | Max open positions | 20 |
 | Max new buys per sector per day | 2 |
@@ -71,9 +72,12 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
 | Account rules | CAGR | Max drawdown | Sharpe |
 |---|---|---|---|
 | 10 positions × 1% risk | 9.8% | −34.5% | 0.27 |
-| **20 positions × 0.5% risk (default)** | **13.0%** | **−28.5%** | **0.48** |
+| 20 positions × 0.5% risk | 13.0% | −28.5% | 0.48 |
+| **20 positions × 1.25% risk, strong-history strategies only (default)** | **~14%** | **~−23%** | **~0.54** |
 | NIFTY 50 buy & hold (price) | 11.7% | −38.4% | 0.36 |
 
+Figures move ±4% a year depending on which signal wins a tie, so read them as ranges. Asking for several strategies
+to agree ("confirmation") did not improve trades, and 2%+ risk on fewer stocks gave deeper drawdowns and lower returns.
 The edge over simply holding NIFTY is small, and survivorship bias (today's stock list) likely eats part of it.
 The system's main benefit is a smaller drawdown and the rules, not a big return premium. Losing years happen (2019, 2025).
 
