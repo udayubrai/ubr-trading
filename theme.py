@@ -220,6 +220,8 @@ max-height:95vh;overflow:auto}.mclose{position:absolute;right:12px;top:10px;bord
 border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px}.mbox h3{margin:0 0 8px}
 .hidden{display:none!important}
 footer{color:var(--mut);font-size:12px;padding:30px 28px 40px}
+.ichart{height:420px;background:var(--card);border-radius:14px;border:1px solid var(--bd);padding:6px;margin-top:8px;box-shadow:var(--shadow)}
+.ichart.short{height:260px}.ichart.tall{height:580px}
 """
 
 JS = r"""
@@ -251,6 +253,10 @@ function openChart(id,title){
   document.getElementById('mtitle').textContent=title;modal.hidden=false;
   Plotly.newPlot('mchart',f.data,f.layout,{responsive:true,displaylogo:false});
 }
+function themed(f){f=JSON.parse(JSON.stringify(f));
+  if(dark){f.layout.template=undefined;Object.assign(f.layout,{paper_bgcolor:'#131a2e',plot_bgcolor:'#131a2e',font:{color:'#e8ecf6'}});}return f;}
+document.querySelectorAll('[data-fig]').forEach(el=>{const f=themed(FIGS[el.dataset.fig]);
+  Plotly.newPlot(el,f.data,f.layout,{responsive:true,displaylogo:false});});
 document.querySelectorAll('[data-chart]').forEach(b=>b.addEventListener('click',()=>openChart(b.dataset.chart,b.dataset.title||'')));
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('mclose')){modal.hidden=true;Plotly.purge('mchart');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){modal.hidden=true;Plotly.purge('mchart');}});

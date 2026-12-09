@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T12:44",
+  "generated": "2026-12-09T09:50",
   "method": "expanding walk-forward",
   "train": [
     "2016-12-08",
@@ -8,6 +8,10 @@
   "test": [
     "2019",
     "2026"
+  ],
+  "live_filters": [
+    "any",
+    "nifty"
   ],
   "rules": {
     "min_test": 50,
@@ -20,98 +24,107 @@
       "params": {
         "setup": "55-Day Breakout",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
       },
       "rule": "Close above 55-day high on \u22651.5\u00d7 average volume, above EMA200 (Turtle/Darvas style)",
       "validated": false,
-      "robust_share": 0.17,
+      "robust_share": 0.13,
       "positive_years": 0.25,
       "folds": [
         {
           "year": 2019,
           "combo": [
-            "False",
-            "3.0",
-            "3R"
-          ],
-          "n": 347,
-          "avgR": -0.056
-        },
-        {
-          "year": 2020,
-          "combo": [
-            "False",
-            "3.0",
-            "ema5"
-          ],
-          "n": 655,
-          "avgR": -0.039
-        },
-        {
-          "year": 2021,
-          "combo": [
-            "False",
-            "1.5",
-            "3R"
-          ],
-          "n": 767,
-          "avgR": 0.034
-        },
-        {
-          "year": 2022,
-          "combo": [
-            "False",
-            "1.5",
-            "3R"
-          ],
-          "n": 477,
-          "avgR": -0.119
-        },
-        {
-          "year": 2023,
-          "combo": [
-            "False",
-            "3.0",
-            "3R"
-          ],
-          "n": 836,
-          "avgR": 0.091
-        },
-        {
-          "year": 2024,
-          "combo": [
-            "False",
-            "3.0",
-            "3R"
-          ],
-          "n": 635,
-          "avgR": -0.049
-        },
-        {
-          "year": 2025,
-          "combo": [
-            "False",
-            "3.0",
-            "3R"
-          ],
-          "n": 408,
-          "avgR": -0.036
-        },
-        {
-          "year": 2026,
-          "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 348,
-          "avgR": -0.082
+          "avgR": -0.055,
+          "trainR": -0.043
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "ema5"
+          ],
+          "n": 655,
+          "avgR": -0.039,
+          "trainR": -0.046
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 767,
+          "avgR": 0.03,
+          "trainR": 0.025
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 478,
+          "avgR": -0.12,
+          "trainR": 0.026
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 839,
+          "avgR": 0.09,
+          "trainR": 0.002
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 635,
+          "avgR": -0.049,
+          "trainR": 0.023
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 408,
+          "avgR": -0.036,
+          "trainR": 0.012
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 351,
+          "avgR": -0.085,
+          "trainR": 0.008
         }
       ],
       "train": {
-        "n": 4183,
+        "n": 4191,
         "avgR": 0.002,
         "win": 47.1,
         "pf": 1.01,
@@ -120,19 +133,29 @@
         "gross": 0.037
       },
       "test": {
-        "n": 4473,
-        "avgR": -0.017,
-        "win": 44.8,
+        "n": 4481,
+        "avgR": -0.018,
+        "win": 44.7,
         "pf": 0.93,
         "days": 8.3,
-        "ret": 0.22,
-        "gross": 0.019
+        "ret": 0.2,
+        "gross": 0.017
+      },
+      "test_all_filters": {
+        "n": 3849,
+        "avgR": -0.015,
+        "win": 44.6,
+        "pf": 0.94,
+        "days": 8.3,
+        "ret": 0.24,
+        "gross": 0.021
       }
     },
     "55-Day Breakout | Weeks": {
       "params": {
         "setup": "55-Day Breakout",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -145,107 +168,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "1.5",
             "ema21"
           ],
-          "n": 347,
-          "avgR": 0.026
+          "n": 348,
+          "avgR": 0.026,
+          "trainR": -0.05
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "1.5",
             "ema21"
           ],
           "n": 655,
-          "avgR": 0.235
+          "avgR": 0.242,
+          "trainR": -0.021
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 767,
-          "avgR": 0.199
+          "avgR": 0.198,
+          "trainR": 0.095
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 477,
-          "avgR": -0.092
+          "n": 478,
+          "avgR": -0.094,
+          "trainR": 0.129
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 836,
-          "avgR": 0.505
+          "n": 839,
+          "avgR": 0.505,
+          "trainR": 0.091
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 635,
-          "avgR": 0.044
+          "avgR": 0.044,
+          "trainR": 0.186
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 408,
-          "avgR": 0.018
+          "avgR": 0.018,
+          "trainR": 0.165
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 303,
-          "avgR": -0.154
+          "n": 304,
+          "avgR": -0.149,
+          "trainR": 0.152
         }
       ],
       "train": {
-        "n": 4994,
+        "n": 5001,
         "avgR": 0.134,
         "win": 49.3,
         "pf": 1.34,
         "days": 24.7,
-        "ret": 1.86,
+        "ret": 1.87,
         "gross": 0.169
       },
       "test": {
-        "n": 4428,
-        "avgR": 0.154,
-        "win": 47.4,
+        "n": 4434,
+        "avgR": 0.155,
+        "win": 47.5,
         "pf": 1.41,
         "days": 23.1,
-        "ret": 2.02,
-        "gross": 0.19
+        "ret": 2.04,
+        "gross": 0.191
+      },
+      "test_all_filters": {
+        "n": 3948,
+        "avgR": 0.12,
+        "win": 47.0,
+        "pf": 1.31,
+        "days": 23.5,
+        "ret": 1.58,
+        "gross": 0.156
       }
     },
     "55-Day Breakout | Months": {
       "params": {
         "setup": "55-Day Breakout",
         "hold": 60,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -258,107 +299,518 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "1.5",
             "ema21"
           ],
-          "n": 347,
-          "avgR": 0.099
+          "n": 348,
+          "avgR": 0.098,
+          "trainR": -0.018
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 655,
-          "avgR": 0.594
+          "avgR": 0.597,
+          "trainR": 0.052
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 767,
-          "avgR": 0.386
+          "avgR": 0.384,
+          "trainR": 0.279
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 477,
-          "avgR": -0.038
+          "n": 478,
+          "avgR": -0.04,
+          "trainR": 0.314
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 836,
-          "avgR": 0.869
+          "n": 839,
+          "avgR": 0.87,
+          "trainR": 0.254
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 635,
-          "avgR": 0.114
+          "avgR": 0.114,
+          "trainR": 0.395
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 408,
-          "avgR": 0.027
+          "avgR": 0.027,
+          "trainR": 0.353
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 295,
-          "avgR": -0.191
+          "avgR": -0.191,
+          "trainR": 0.325
         }
       ],
       "train": {
-        "n": 4986,
+        "n": 4992,
         "avgR": 0.295,
         "win": 48.3,
         "pf": 1.61,
         "days": 40.6,
-        "ret": 3.75,
+        "ret": 3.74,
         "gross": 0.33
       },
       "test": {
-        "n": 4420,
+        "n": 4425,
         "avgR": 0.329,
         "win": 48.5,
         "pf": 1.72,
         "days": 38.9,
-        "ret": 4.14,
+        "ret": 4.13,
         "gross": 0.365
+      },
+      "test_all_filters": {
+        "n": 3644,
+        "avgR": 0.294,
+        "win": 47.9,
+        "pf": 1.6,
+        "days": 39.9,
+        "ret": 3.51,
+        "gross": 0.33
+      }
+    },
+    "Anchored VWAP Reclaim | Days": {
+      "params": {
+        "setup": "Anchored VWAP Reclaim",
+        "hold": 10,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Dips to the VWAP anchored at the 6-month low and closes back above it (green candle, above EMA200, Chaikin money flow positive)",
+      "validated": false,
+      "robust_share": 0.53,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 266,
+          "avgR": -0.046,
+          "trainR": -0.027
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 150,
+          "avgR": 0.083,
+          "trainR": -0.033
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 189,
+          "avgR": 0.292,
+          "trainR": 0.042
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 197,
+          "avgR": -0.066,
+          "trainR": 0.109
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 165,
+          "avgR": 0.25,
+          "trainR": 0.071
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 284,
+          "avgR": 0.145,
+          "trainR": 0.099
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 209,
+          "avgR": -0.028,
+          "trainR": 0.108
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 79,
+          "avgR": -0.315,
+          "trainR": 0.09
+        }
+      ],
+      "train": {
+        "n": 1640,
+        "avgR": 0.071,
+        "win": 47.5,
+        "pf": 1.15,
+        "days": 7.9,
+        "ret": 0.72,
+        "gross": 0.15
+      },
+      "test": {
+        "n": 1539,
+        "avgR": 0.061,
+        "win": 48.7,
+        "pf": 1.14,
+        "days": 8.3,
+        "ret": 0.67,
+        "gross": 0.132
+      },
+      "test_all_filters": {
+        "n": 1240,
+        "avgR": 0.08,
+        "win": 47.3,
+        "pf": 1.17,
+        "days": 7.7,
+        "ret": 0.79,
+        "gross": 0.161
+      }
+    },
+    "Anchored VWAP Reclaim | Weeks": {
+      "params": {
+        "setup": "Anchored VWAP Reclaim",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Dips to the VWAP anchored at the 6-month low and closes back above it (green candle, above EMA200, Chaikin money flow positive)",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 266,
+          "avgR": 0.016,
+          "trainR": 0.041
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 150,
+          "avgR": 0.195,
+          "trainR": 0.033
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 189,
+          "avgR": 0.413,
+          "trainR": 0.074
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 197,
+          "avgR": -0.201,
+          "trainR": 0.194
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 165,
+          "avgR": 0.591,
+          "trainR": 0.111
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 284,
+          "avgR": 0.279,
+          "trainR": 0.185
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 209,
+          "avgR": -0.091,
+          "trainR": 0.205
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 63,
+          "avgR": -0.701,
+          "trainR": 0.172
+        }
+      ],
+      "train": {
+        "n": 1624,
+        "avgR": 0.138,
+        "win": 41.5,
+        "pf": 1.24,
+        "days": 19.1,
+        "ret": 1.33,
+        "gross": 0.2
+      },
+      "test": {
+        "n": 1523,
+        "avgR": 0.122,
+        "win": 43.3,
+        "pf": 1.22,
+        "days": 18.7,
+        "ret": 1.37,
+        "gross": 0.186
+      },
+      "test_all_filters": {
+        "n": 1394,
+        "avgR": 0.109,
+        "win": 41.7,
+        "pf": 1.19,
+        "days": 18.4,
+        "ret": 1.11,
+        "gross": 0.175
+      }
+    },
+    "Anchored VWAP Reclaim | Months": {
+      "params": {
+        "setup": "Anchored VWAP Reclaim",
+        "hold": 60,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Dips to the VWAP anchored at the 6-month low and closes back above it (green candle, above EMA200, Chaikin money flow positive)",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 266,
+          "avgR": 0.17,
+          "trainR": 0.124
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 150,
+          "avgR": 0.203,
+          "trainR": 0.14
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 265,
+          "avgR": 0.383,
+          "trainR": 0.15
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 197,
+          "avgR": -0.364,
+          "trainR": 0.29
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 165,
+          "avgR": 0.659,
+          "trainR": 0.147
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 416,
+          "avgR": 0.041,
+          "trainR": 0.264
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 209,
+          "avgR": -0.136,
+          "trainR": 0.237
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 278,
+          "avgR": -0.161,
+          "trainR": 0.219
+        }
+      ],
+      "train": {
+        "n": 2990,
+        "avgR": 0.184,
+        "win": 44.1,
+        "pf": 1.34,
+        "days": 38.7,
+        "ret": 2.06,
+        "gross": 0.225
+      },
+      "test": {
+        "n": 1946,
+        "avgR": 0.081,
+        "win": 39.3,
+        "pf": 1.13,
+        "days": 31.3,
+        "ret": 1.4,
+        "gross": 0.132
+      },
+      "test_all_filters": {
+        "n": 1699,
+        "avgR": 0.034,
+        "win": 36.6,
+        "pf": 1.05,
+        "days": 30.6,
+        "ret": 0.83,
+        "gross": 0.087
       }
     },
     "EMA 21/50 Cross | Days": {
       "params": {
         "setup": "EMA 21/50 Cross",
         "hold": 10,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "2R"
@@ -371,107 +823,125 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 145,
-          "avgR": -0.078
+          "avgR": -0.078,
+          "trainR": -0.009
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 123,
-          "avgR": 0.233
+          "n": 121,
+          "avgR": 0.237,
+          "trainR": -0.029
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 120,
-          "avgR": 0.105
+          "avgR": 0.105,
+          "trainR": 0.036
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 176,
-          "avgR": 0.102
+          "avgR": 0.102,
+          "trainR": 0.049
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 154,
-          "avgR": 0.236
+          "avgR": 0.236,
+          "trainR": 0.06
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 132,
-          "avgR": -0.127
+          "avgR": -0.127,
+          "trainR": 0.089
         },
         {
           "year": 2025,
           "combo": [
-            "False",
-            "2.0",
+            "any",
+            "3.0",
             "2R"
           ],
           "n": 131,
-          "avgR": 0.002
+          "avgR": 0.01,
+          "trainR": 0.063
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 174,
-          "avgR": -0.009
+          "n": 178,
+          "avgR": -0.017,
+          "trainR": 0.057
         }
       ],
       "train": {
-        "n": 1401,
-        "avgR": 0.049,
-        "win": 52.7,
+        "n": 1403,
+        "avgR": 0.047,
+        "win": 52.5,
         "pf": 1.22,
         "days": 9.7,
-        "ret": 0.78,
-        "gross": 0.085
+        "ret": 0.77,
+        "gross": 0.084
       },
       "test": {
-        "n": 1155,
+        "n": 1157,
         "avgR": 0.057,
-        "win": 52.6,
+        "win": 52.5,
         "pf": 1.24,
         "days": 9.5,
-        "ret": 0.85,
-        "gross": 0.097
+        "ret": 0.84,
+        "gross": 0.096
+      },
+      "test_all_filters": {
+        "n": 1129,
+        "avgR": 0.056,
+        "win": 52.0,
+        "pf": 1.24,
+        "days": 9.4,
+        "ret": 0.84,
+        "gross": 0.096
       }
     },
     "EMA 21/50 Cross | Weeks": {
       "params": {
         "setup": "EMA 21/50 Cross",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -484,99 +954,116 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema5"
           ],
           "n": 145,
-          "avgR": -0.029
+          "avgR": -0.029,
+          "trainR": -0.052
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema5"
           ],
-          "n": 123,
-          "avgR": -0.016
+          "n": 121,
+          "avgR": -0.014,
+          "trainR": -0.04
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 120,
-          "avgR": 0.232
+          "avgR": 0.232,
+          "trainR": 0.086
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 176,
-          "avgR": 0.214
+          "avgR": 0.214,
+          "trainR": 0.117
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 154,
-          "avgR": 0.706
+          "avgR": 0.705,
+          "trainR": 0.138
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 132,
-          "avgR": -0.081
+          "avgR": -0.081,
+          "trainR": 0.229
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 131,
-          "avgR": 0.035
+          "avgR": 0.035,
+          "trainR": 0.199
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 128,
-          "avgR": -0.274
+          "avgR": -0.275,
+          "trainR": 0.182
         }
       ],
       "train": {
-        "n": 1353,
-        "avgR": 0.142,
-        "win": 51.9,
-        "pf": 1.4,
+        "n": 1351,
+        "avgR": 0.14,
+        "win": 51.8,
+        "pf": 1.39,
         "days": 25.9,
-        "ret": 1.69,
-        "gross": 0.178
+        "ret": 1.65,
+        "gross": 0.176
       },
       "test": {
-        "n": 1109,
-        "avgR": 0.114,
+        "n": 1107,
+        "avgR": 0.115,
         "win": 48.1,
         "pf": 1.35,
-        "days": 17.8,
+        "days": 17.9,
+        "ret": 1.2,
+        "gross": 0.154
+      },
+      "test_all_filters": {
+        "n": 1107,
+        "avgR": 0.115,
+        "win": 48.1,
+        "pf": 1.35,
+        "days": 17.9,
         "ret": 1.2,
         "gross": 0.154
       }
@@ -585,6 +1072,7 @@
       "params": {
         "setup": "EMA 21/50 Cross",
         "hold": 60,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -597,107 +1085,1271 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema5"
           ],
           "n": 145,
-          "avgR": -0.029
+          "avgR": -0.029,
+          "trainR": -0.052
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 123,
-          "avgR": 0.816
+          "n": 121,
+          "avgR": 0.797,
+          "trainR": -0.015
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 120,
-          "avgR": 0.218
+          "avgR": 0.218,
+          "trainR": 0.212
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 176,
-          "avgR": 0.145
+          "avgR": 0.145,
+          "trainR": 0.213
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 154,
-          "avgR": 1.405
+          "avgR": 1.405,
+          "trainR": 0.198
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 132,
-          "avgR": 0.023
+          "avgR": 0.023,
+          "trainR": 0.391
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 131,
-          "avgR": 0.098
+          "avgR": 0.098,
+          "trainR": 0.347
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 120,
-          "avgR": -0.174
+          "avgR": -0.174,
+          "trainR": 0.32
         }
       ],
       "train": {
-        "n": 1347,
-        "avgR": 0.279,
-        "win": 48.5,
-        "pf": 1.6,
+        "n": 1345,
+        "avgR": 0.276,
+        "win": 48.4,
+        "pf": 1.59,
         "days": 43.3,
-        "ret": 3.19,
-        "gross": 0.316
+        "ret": 3.15,
+        "gross": 0.313
       },
       "test": {
-        "n": 1101,
-        "avgR": 0.326,
+        "n": 1099,
+        "avgR": 0.323,
         "win": 50.0,
-        "pf": 1.83,
+        "pf": 1.82,
         "days": 36.6,
-        "ret": 3.68,
-        "gross": 0.363
+        "ret": 3.65,
+        "gross": 0.36
+      },
+      "test_all_filters": {
+        "n": 1009,
+        "avgR": 0.266,
+        "win": 47.3,
+        "pf": 1.63,
+        "days": 35.7,
+        "ret": 2.58,
+        "gross": 0.304
+      }
+    },
+    "Fibonacci Golden Pullback | Days": {
+      "params": {
+        "setup": "Fibonacci Golden Pullback",
+        "hold": 10,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "After a \u226525% rally, price retraces into the 50-61.8% Fibonacci zone (holding 78.6%) and closes above yesterday's high",
+      "validated": false,
+      "robust_share": 0.3,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "ema5"
+          ],
+          "n": 134,
+          "avgR": -0.045,
+          "trainR": -0.036
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "trail"
+          ],
+          "n": 96,
+          "avgR": 0.088,
+          "trainR": -0.019
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "1.5",
+            "trail"
+          ],
+          "n": 332,
+          "avgR": 0.031,
+          "trainR": 0.002
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "2.0",
+            "2R"
+          ],
+          "n": 129,
+          "avgR": 0.016,
+          "trainR": 0.033
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "2.0",
+            "2R"
+          ],
+          "n": 86,
+          "avgR": 0.119,
+          "trainR": 0.029
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "2R"
+          ],
+          "n": 206,
+          "avgR": -0.106,
+          "trainR": 0.041
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 164,
+          "avgR": -0.122,
+          "trainR": 0.008
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 48,
+          "avgR": -0.003,
+          "trainR": 0.005
+        }
+      ],
+      "train": {
+        "n": 1020,
+        "avgR": 0.005,
+        "win": 48.7,
+        "pf": 1.02,
+        "days": 9.8,
+        "ret": 0.41,
+        "gross": 0.038
+      },
+      "test": {
+        "n": 1195,
+        "avgR": -0.014,
+        "win": 47.1,
+        "pf": 0.94,
+        "days": 8.5,
+        "ret": 0.28,
+        "gross": 0.021
+      },
+      "test_all_filters": {
+        "n": 1195,
+        "avgR": -0.014,
+        "win": 47.1,
+        "pf": 0.94,
+        "days": 8.5,
+        "ret": 0.28,
+        "gross": 0.021
+      }
+    },
+    "Fibonacci Golden Pullback | Weeks": {
+      "params": {
+        "setup": "Fibonacci Golden Pullback",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "After a \u226525% rally, price retraces into the 50-61.8% Fibonacci zone (holding 78.6%) and closes above yesterday's high",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 134,
+          "avgR": 0.338,
+          "trainR": -0.012
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 96,
+          "avgR": 0.386,
+          "trainR": 0.082
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 332,
+          "avgR": 0.306,
+          "trainR": 0.131
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 352,
+          "avgR": 0.023,
+          "trainR": 0.196
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 156,
+          "avgR": 0.622,
+          "trainR": 0.149
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 328,
+          "avgR": -0.143,
+          "trainR": 0.2
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 164,
+          "avgR": -0.133,
+          "trainR": 0.136
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 171,
+          "avgR": -0.116,
+          "trainR": 0.114
+        }
+      ],
+      "train": {
+        "n": 1014,
+        "avgR": 0.095,
+        "win": 50.2,
+        "pf": 1.25,
+        "days": 25.8,
+        "ret": 1.36,
+        "gross": 0.128
+      },
+      "test": {
+        "n": 1733,
+        "avgR": 0.116,
+        "win": 50.0,
+        "pf": 1.29,
+        "days": 24.5,
+        "ret": 1.63,
+        "gross": 0.151
+      },
+      "test_all_filters": {
+        "n": 1733,
+        "avgR": 0.116,
+        "win": 50.0,
+        "pf": 1.29,
+        "days": 24.5,
+        "ret": 1.63,
+        "gross": 0.151
+      }
+    },
+    "Fibonacci Golden Pullback | Months": {
+      "params": {
+        "setup": "Fibonacci Golden Pullback",
+        "hold": 60,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "After a \u226525% rally, price retraces into the 50-61.8% Fibonacci zone (holding 78.6%) and closes above yesterday's high",
+      "validated": true,
+      "robust_share": 0.6,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 134,
+          "avgR": 0.492,
+          "trainR": -0.019
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 96,
+          "avgR": 0.47,
+          "trainR": 0.116
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 332,
+          "avgR": 0.234,
+          "trainR": 0.173
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 352,
+          "avgR": -0.017,
+          "trainR": 0.195
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 156,
+          "avgR": 0.919,
+          "trainR": 0.137
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 328,
+          "avgR": -0.213,
+          "trainR": 0.231
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 74,
+          "avgR": 0.105,
+          "trainR": 0.165
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 42,
+          "avgR": -0.899,
+          "trainR": 0.16
+        }
+      ],
+      "train": {
+        "n": 1014,
+        "avgR": 0.116,
+        "win": 43.5,
+        "pf": 1.23,
+        "days": 42.7,
+        "ret": 1.62,
+        "gross": 0.15
+      },
+      "test": {
+        "n": 1514,
+        "avgR": 0.149,
+        "win": 45.9,
+        "pf": 1.3,
+        "days": 37.8,
+        "ret": 2.04,
+        "gross": 0.185
+      },
+      "test_all_filters": {
+        "n": 1514,
+        "avgR": 0.149,
+        "win": 45.9,
+        "pf": 1.3,
+        "days": 37.8,
+        "ret": 2.04,
+        "gross": 0.185
+      }
+    },
+    "Hidden Bullish Divergence | Days": {
+      "params": {
+        "setup": "Hidden Bullish Divergence",
+        "hold": 10,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "2R"
+      },
+      "rule": "Uptrend; price makes a higher swing low while RSI makes a lower low (dip absorbed), then closes above yesterday's high",
+      "validated": false,
+      "robust_share": 0.77,
+      "positive_years": 0.43,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": 0.316,
+          "trainR": 0.21
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 45,
+          "avgR": -0.172,
+          "trainR": 0.322
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 41,
+          "avgR": -0.365,
+          "trainR": 0.147
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 27,
+          "avgR": 0.3,
+          "trainR": 0.043
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 41,
+          "avgR": 0.181,
+          "trainR": 0.082
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 11,
+          "avgR": -0.085,
+          "trainR": 0.101
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "2R"
+          ],
+          "n": 4,
+          "avgR": -0.667,
+          "trainR": 0.092
+        }
+      ],
+      "train": {
+        "n": 232,
+        "avgR": 0.079,
+        "win": 54.3,
+        "pf": 1.32,
+        "days": 9.4,
+        "ret": 1.23,
+        "gross": 0.119
+      },
+      "test": {
+        "n": 196,
+        "avgR": -0.012,
+        "win": 50.5,
+        "pf": 0.97,
+        "days": 8.9,
+        "ret": 0.62,
+        "gross": 0.035
+      },
+      "test_all_filters": {
+        "n": 190,
+        "avgR": -0.021,
+        "win": 50.5,
+        "pf": 0.94,
+        "days": 8.9,
+        "ret": 0.56,
+        "gross": 0.026
+      }
+    },
+    "Hidden Bullish Divergence | Weeks": {
+      "params": {
+        "setup": "Hidden Bullish Divergence",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Uptrend; price makes a higher swing low while RSI makes a lower low (dip absorbed), then closes above yesterday's high",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.57,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": 0.464,
+          "trainR": 0.403
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 49,
+          "avgR": 0.137,
+          "trainR": 0.421
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 41,
+          "avgR": -0.434,
+          "trainR": 0.346
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 38,
+          "avgR": 0.183,
+          "trainR": 0.171
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 46,
+          "avgR": 0.278,
+          "trainR": 0.173
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 11,
+          "avgR": -0.073,
+          "trainR": 0.21
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 4,
+          "avgR": -0.814,
+          "trainR": 0.196
+        }
+      ],
+      "train": {
+        "n": 232,
+        "avgR": 0.179,
+        "win": 53.0,
+        "pf": 1.48,
+        "days": 24.7,
+        "ret": 2.21,
+        "gross": 0.219
+      },
+      "test": {
+        "n": 216,
+        "avgR": 0.079,
+        "win": 44.4,
+        "pf": 1.15,
+        "days": 18.8,
+        "ret": 1.38,
+        "gross": 0.131
+      },
+      "test_all_filters": {
+        "n": 209,
+        "avgR": 0.081,
+        "win": 44.5,
+        "pf": 1.15,
+        "days": 18.8,
+        "ret": 1.42,
+        "gross": 0.133
+      }
+    },
+    "Hidden Bullish Divergence | Months": {
+      "params": {
+        "setup": "Hidden Bullish Divergence",
+        "hold": 60,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Uptrend; price makes a higher swing low while RSI makes a lower low (dip absorbed), then closes above yesterday's high",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.57,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": 0.567,
+          "trainR": 0.496
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "2.0",
+            "trail"
+          ],
+          "n": 45,
+          "avgR": 0.06,
+          "trainR": 0.52
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 41,
+          "avgR": -0.592,
+          "trainR": 0.465
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": 0.39,
+          "trainR": 0.241
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 41,
+          "avgR": 0.621,
+          "trainR": 0.298
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 11,
+          "avgR": -0.503,
+          "trainR": 0.359
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 4,
+          "avgR": -1.05,
+          "trainR": 0.318
+        }
+      ],
+      "train": {
+        "n": 232,
+        "avgR": 0.294,
+        "win": 40.1,
+        "pf": 1.49,
+        "days": 29.8,
+        "ret": 2.85,
+        "gross": 0.348
+      },
+      "test": {
+        "n": 196,
+        "avgR": 0.102,
+        "win": 36.2,
+        "pf": 1.18,
+        "days": 27.9,
+        "ret": 1.4,
+        "gross": 0.151
+      },
+      "test_all_filters": {
+        "n": 206,
+        "avgR": 0.251,
+        "win": 39.8,
+        "pf": 1.43,
+        "days": 31.1,
+        "ret": 2.84,
+        "gross": 0.301
+      }
+    },
+    "Ichimoku Cloud Breakout | Days": {
+      "params": {
+        "setup": "Ichimoku Cloud Breakout",
+        "hold": 10,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Close breaks above the Ichimoku cloud, Tenkan > Kijun, lagging span above price 26 days ago, bullish cloud",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "nifty",
+            "1.5",
+            "ema21"
+          ],
+          "n": 125,
+          "avgR": 0.074,
+          "trainR": 0.196
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 141,
+          "avgR": 0.254,
+          "trainR": 0.162
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 175,
+          "avgR": 0.383,
+          "trainR": 0.196
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 106,
+          "avgR": 0.236,
+          "trainR": 0.255
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 139,
+          "avgR": 0.193,
+          "trainR": 0.252
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 140,
+          "avgR": -0.03,
+          "trainR": 0.242
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 116,
+          "avgR": -0.26,
+          "trainR": 0.201
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 47,
+          "avgR": -0.264,
+          "trainR": 0.151
+        }
+      ],
+      "train": {
+        "n": 1104,
+        "avgR": 0.133,
+        "win": 47.3,
+        "pf": 1.31,
+        "days": 8.2,
+        "ret": 1.04,
+        "gross": 0.206
+      },
+      "test": {
+        "n": 989,
+        "avgR": 0.119,
+        "win": 46.9,
+        "pf": 1.28,
+        "days": 8.1,
+        "ret": 0.99,
+        "gross": 0.192
+      },
+      "test_all_filters": {
+        "n": 925,
+        "avgR": 0.093,
+        "win": 46.1,
+        "pf": 1.22,
+        "days": 8.1,
+        "ret": 0.83,
+        "gross": 0.167
+      }
+    },
+    "Ichimoku Cloud Breakout | Weeks": {
+      "params": {
+        "setup": "Ichimoku Cloud Breakout",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Close breaks above the Ichimoku cloud, Tenkan > Kijun, lagging span above price 26 days ago, bullish cloud",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 162,
+          "avgR": 0.162,
+          "trainR": 0.2
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 184,
+          "avgR": 0.567,
+          "trainR": 0.182
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 175,
+          "avgR": 0.758,
+          "trainR": 0.327
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 106,
+          "avgR": 0.252,
+          "trainR": 0.463
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 139,
+          "avgR": 0.522,
+          "trainR": 0.429
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 140,
+          "avgR": 0.073,
+          "trainR": 0.445
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 116,
+          "avgR": -0.072,
+          "trainR": 0.39
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 47,
+          "avgR": -0.207,
+          "trainR": 0.339
+        }
+      ],
+      "train": {
+        "n": 1104,
+        "avgR": 0.316,
+        "win": 43.5,
+        "pf": 1.54,
+        "days": 16.1,
+        "ret": 2.1,
+        "gross": 0.389
+      },
+      "test": {
+        "n": 1069,
+        "avgR": 0.332,
+        "win": 44.4,
+        "pf": 1.58,
+        "days": 16.4,
+        "ret": 2.25,
+        "gross": 0.405
+      },
+      "test_all_filters": {
+        "n": 911,
+        "avgR": 0.288,
+        "win": 43.5,
+        "pf": 1.49,
+        "days": 16.3,
+        "ret": 1.93,
+        "gross": 0.362
+      }
+    },
+    "Ichimoku Cloud Breakout | Months": {
+      "params": {
+        "setup": "Ichimoku Cloud Breakout",
+        "hold": 60,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Close breaks above the Ichimoku cloud, Tenkan > Kijun, lagging span above price 26 days ago, bullish cloud",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 162,
+          "avgR": 0.072,
+          "trainR": 0.265
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "1.5",
+            "ema21"
+          ],
+          "n": 184,
+          "avgR": 0.436,
+          "trainR": 0.215
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 202,
+          "avgR": 0.875,
+          "trainR": 0.361
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 106,
+          "avgR": 0.067,
+          "trainR": 0.564
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 139,
+          "avgR": 0.698,
+          "trainR": 0.484
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 140,
+          "avgR": -0.033,
+          "trainR": 0.554
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 116,
+          "avgR": 0.201,
+          "trainR": 0.466
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 46,
+          "avgR": -0.334,
+          "trainR": 0.437
+        }
+      ],
+      "train": {
+        "n": 1103,
+        "avgR": 0.405,
+        "win": 47.3,
+        "pf": 1.79,
+        "days": 37.9,
+        "ret": 4.05,
+        "gross": 0.448
+      },
+      "test": {
+        "n": 1095,
+        "avgR": 0.344,
+        "win": 39.8,
+        "pf": 1.6,
+        "days": 25.8,
+        "ret": 2.35,
+        "gross": 0.405
+      },
+      "test_all_filters": {
+        "n": 910,
+        "avgR": 0.333,
+        "win": 40.5,
+        "pf": 1.59,
+        "days": 26.5,
+        "ret": 2.31,
+        "gross": 0.394
       }
     },
     "Liquidity Sweep Reversal | Days": {
       "params": {
         "setup": "Liquidity Sweep Reversal",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "2R"
@@ -710,107 +2362,125 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema21"
           ],
-          "n": 113,
-          "avgR": -0.049
+          "n": 112,
+          "avgR": -0.047,
+          "trainR": -0.027
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 220,
-          "avgR": -0.182
+          "avgR": -0.174,
+          "trainR": -0.025
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema21"
           ],
-          "n": 332,
-          "avgR": -0.06
+          "n": 334,
+          "avgR": -0.06,
+          "trainR": -0.035
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
-            "3R"
+            "2R"
           ],
-          "n": 92,
-          "avgR": -0.131
+          "n": 91,
+          "avgR": -0.108,
+          "trainR": 0.013
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 162,
-          "avgR": 0.09
+          "avgR": 0.107,
+          "trainR": 0.001
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 300,
-          "avgR": 0.032
+          "avgR": 0.032,
+          "trainR": 0.017
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 141,
-          "avgR": 0.026
+          "avgR": 0.026,
+          "trainR": 0.02
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 38,
-          "avgR": -0.144
+          "avgR": -0.144,
+          "trainR": 0.021
         }
       ],
       "train": {
         "n": 1537,
-        "avgR": 0.014,
+        "avgR": 0.017,
         "win": 50.6,
         "pf": 1.06,
-        "days": 9.5,
-        "ret": 0.69,
-        "gross": 0.055
+        "days": 9.4,
+        "ret": 0.72,
+        "gross": 0.057
       },
       "test": {
         "n": 1398,
-        "avgR": -0.039,
-        "win": 43.1,
-        "pf": 0.84,
+        "avgR": -0.035,
+        "win": 43.3,
+        "pf": 0.86,
         "days": 6.9,
-        "ret": -0.09,
-        "gross": 0.0
+        "ret": -0.05,
+        "gross": 0.005
+      },
+      "test_all_filters": {
+        "n": 1880,
+        "avgR": -0.034,
+        "win": 45.4,
+        "pf": 0.86,
+        "days": 7.2,
+        "ret": -0.02,
+        "gross": 0.005
       }
     },
     "Liquidity Sweep Reversal | Weeks": {
       "params": {
         "setup": "Liquidity Sweep Reversal",
         "hold": 30,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -823,107 +2493,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
-            "2.0",
-            "3R"
+            "any",
+            "3.0",
+            "2R"
           ],
-          "n": 228,
-          "avgR": 0.218
+          "n": 227,
+          "avgR": 0.181,
+          "trainR": 0.0
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 220,
-          "avgR": 0.036
+          "avgR": 0.046,
+          "trainR": 0.072
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 332,
-          "avgR": 0.385
+          "n": 334,
+          "avgR": 0.394,
+          "trainR": 0.077
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 92,
-          "avgR": -0.191
+          "n": 91,
+          "avgR": -0.193,
+          "trainR": 0.209
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 162,
-          "avgR": 0.465
+          "avgR": 0.505,
+          "trainR": 0.168
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 300,
-          "avgR": 0.085
+          "avgR": 0.085,
+          "trainR": 0.219
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 141,
-          "avgR": 0.087
+          "avgR": 0.087,
+          "trainR": 0.19
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 36,
-          "avgR": -0.389
+          "avgR": -0.389,
+          "trainR": 0.18
         }
       ],
       "train": {
         "n": 1535,
-        "avgR": 0.162,
+        "avgR": 0.167,
         "win": 50.6,
-        "pf": 1.41,
+        "pf": 1.43,
         "days": 24.5,
-        "ret": 2.08,
-        "gross": 0.202
+        "ret": 2.13,
+        "gross": 0.207
       },
       "test": {
         "n": 1511,
-        "avgR": 0.177,
-        "win": 48.8,
-        "pf": 1.4,
-        "days": 22.6,
-        "ret": 1.96,
-        "gross": 0.222
+        "avgR": 0.179,
+        "win": 50.6,
+        "pf": 1.43,
+        "days": 23.3,
+        "ret": 2.06,
+        "gross": 0.221
+      },
+      "test_all_filters": {
+        "n": 1634,
+        "avgR": 0.145,
+        "win": 47.3,
+        "pf": 1.31,
+        "days": 21.8,
+        "ret": 1.59,
+        "gross": 0.191
       }
     },
     "Liquidity Sweep Reversal | Months": {
       "params": {
         "setup": "Liquidity Sweep Reversal",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -936,107 +2624,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
-          "n": 228,
-          "avgR": 0.313
+          "n": 227,
+          "avgR": 0.319,
+          "trainR": 0.104
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 220,
-          "avgR": 0.284
+          "avgR": 0.284,
+          "trainR": 0.178
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 427,
-          "avgR": 0.479
+          "avgR": 0.502,
+          "trainR": 0.204
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 92,
-          "avgR": -0.141
+          "n": 91,
+          "avgR": -0.132,
+          "trainR": 0.388
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 162,
-          "avgR": 0.885
+          "avgR": 0.903,
+          "trainR": 0.335
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 300,
-          "avgR": 0.22
+          "avgR": 0.22,
+          "trainR": 0.422
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 141,
-          "avgR": 0.319
+          "avgR": 0.319,
+          "trainR": 0.378
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 36,
-          "avgR": -0.791
+          "avgR": -0.791,
+          "trainR": 0.372
         }
       ],
       "train": {
         "n": 1535,
-        "avgR": 0.34,
-        "win": 48.3,
-        "pf": 1.69,
+        "avgR": 0.345,
+        "win": 48.4,
+        "pf": 1.71,
         "days": 39.9,
-        "ret": 3.83,
-        "gross": 0.381
+        "ret": 3.86,
+        "gross": 0.386
       },
       "test": {
-        "n": 1606,
-        "avgR": 0.343,
-        "win": 44.3,
-        "pf": 1.61,
+        "n": 1604,
+        "avgR": 0.353,
+        "win": 44.6,
+        "pf": 1.63,
         "days": 32.6,
-        "ret": 3.2,
-        "gross": 0.392
+        "ret": 3.27,
+        "gross": 0.402
+      },
+      "test_all_filters": {
+        "n": 1604,
+        "avgR": 0.353,
+        "win": 44.6,
+        "pf": 1.63,
+        "days": 32.6,
+        "ret": 3.27,
+        "gross": 0.402
       }
     },
     "MACD Cross in Uptrend | Days": {
       "params": {
         "setup": "MACD Cross in Uptrend",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "2R"
@@ -1049,86 +2755,94 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 592,
-          "avgR": -0.053
+          "avgR": -0.053,
+          "trainR": 0.015
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 694,
-          "avgR": 0.126
+          "avgR": 0.126,
+          "trainR": -0.013
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "2R"
           ],
           "n": 1127,
-          "avgR": 0.038
+          "avgR": 0.039,
+          "trainR": 0.041
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "2R"
           ],
           "n": 431,
-          "avgR": -0.055
+          "avgR": -0.055,
+          "trainR": 0.04
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "2R"
           ],
           "n": 817,
-          "avgR": 0.108
+          "avgR": 0.109,
+          "trainR": 0.028
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "3R"
           ],
           "n": 976,
-          "avgR": -0.027
+          "avgR": -0.027,
+          "trainR": 0.045
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "3R"
           ],
           "n": 463,
-          "avgR": -0.093
+          "avgR": -0.093,
+          "trainR": 0.031
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
-          "n": 142,
-          "avgR": -0.11
+          "n": 143,
+          "avgR": -0.111,
+          "trainR": 0.02
         }
       ],
       "train": {
-        "n": 5638,
+        "n": 5639,
         "avgR": 0.017,
         "win": 48.3,
         "pf": 1.06,
@@ -1137,19 +2851,29 @@
         "gross": 0.057
       },
       "test": {
-        "n": 5242,
+        "n": 5243,
         "avgR": 0.015,
         "win": 47.4,
         "pf": 1.05,
         "days": 9.0,
         "ret": 0.55,
-        "gross": 0.062
+        "gross": 0.063
+      },
+      "test_all_filters": {
+        "n": 5020,
+        "avgR": 0.015,
+        "win": 46.7,
+        "pf": 1.05,
+        "days": 8.8,
+        "ret": 0.56,
+        "gross": 0.064
       }
     },
     "MACD Cross in Uptrend | Weeks": {
       "params": {
         "setup": "MACD Cross in Uptrend",
         "hold": 30,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1162,82 +2886,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
-            "3.0",
+            "any",
+            "2.0",
             "3R"
           ],
           "n": 592,
-          "avgR": 0.101
+          "avgR": 0.107,
+          "trainR": 0.118
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 694,
-          "avgR": 0.5
+          "avgR": 0.5,
+          "trainR": 0.114
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1261,
-          "avgR": 0.298
+          "avgR": 0.298,
+          "trainR": 0.238
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 641,
-          "avgR": -0.105
+          "avgR": -0.109,
+          "trainR": 0.26
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1080,
-          "avgR": 0.517
+          "avgR": 0.517,
+          "trainR": 0.202
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1121,
-          "avgR": 0.018
+          "avgR": 0.018,
+          "trainR": 0.268
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 607,
-          "avgR": -0.162
+          "avgR": -0.162,
+          "trainR": 0.223
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 425,
-          "avgR": -0.248
+          "n": 427,
+          "avgR": -0.243,
+          "trainR": 0.191
         }
       ],
       "train": {
@@ -1250,19 +2982,29 @@
         "gross": 0.215
       },
       "test": {
-        "n": 6421,
+        "n": 6423,
         "avgR": 0.17,
-        "win": 47.1,
-        "pf": 1.36,
-        "days": 21.9,
-        "ret": 1.84,
-        "gross": 0.216
+        "win": 46.8,
+        "pf": 1.35,
+        "days": 21.7,
+        "ret": 1.83,
+        "gross": 0.218
+      },
+      "test_all_filters": {
+        "n": 6016,
+        "avgR": 0.136,
+        "win": 45.6,
+        "pf": 1.28,
+        "days": 21.5,
+        "ret": 1.52,
+        "gross": 0.184
       }
     },
     "MACD Cross in Uptrend | Months": {
       "params": {
         "setup": "MACD Cross in Uptrend",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1275,82 +3017,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 592,
-          "avgR": 0.161
+          "avgR": 0.161,
+          "trainR": 0.158
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 694,
-          "avgR": 0.785
+          "avgR": 0.785,
+          "trainR": 0.16
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1261,
-          "avgR": 0.425
+          "avgR": 0.425,
+          "trainR": 0.361
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 431,
-          "avgR": -0.16
+          "avgR": -0.16,
+          "trainR": 0.407
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 817,
-          "avgR": 0.786
+          "avgR": 0.786,
+          "trainR": 0.332
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 1121,
-          "avgR": 0.036
+          "avgR": 0.036,
+          "trainR": 0.429
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 463,
-          "avgR": 0.013
+          "avgR": 0.013,
+          "trainR": 0.361
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 138,
-          "avgR": -0.576
+          "avgR": -0.576,
+          "trainR": 0.332
         }
       ],
       "train": {
@@ -1370,12 +3120,808 @@
         "days": 35.7,
         "ret": 3.16,
         "gross": 0.355
+      },
+      "test_all_filters": {
+        "n": 4946,
+        "avgR": 0.239,
+        "win": 42.7,
+        "pf": 1.42,
+        "days": 35.2,
+        "ret": 2.49,
+        "gross": 0.283
+      }
+    },
+    "Mansfield Stage-2 Breakout | Days": {
+      "params": {
+        "setup": "Mansfield Stage-2 Breakout",
+        "hold": 10,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Mansfield relative strength vs NIFTY turns positive while price is above a rising 30-week average (Weinstein stage 2) on \u22651.3\u00d7 volume",
+      "validated": false,
+      "robust_share": 0.4,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "nifty",
+            "2.0",
+            "ema21"
+          ],
+          "n": 100,
+          "avgR": -0.036,
+          "trainR": 0.016
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "nifty",
+            "2.0",
+            "ema21"
+          ],
+          "n": 86,
+          "avgR": 0.274,
+          "trainR": -0.007
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "2.0",
+            "ema21"
+          ],
+          "n": 231,
+          "avgR": 0.01,
+          "trainR": 0.07
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 94,
+          "avgR": -0.157,
+          "trainR": 0.082
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 133,
+          "avgR": 0.074,
+          "trainR": 0.047
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 204,
+          "avgR": -0.11,
+          "trainR": 0.052
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 114,
+          "avgR": 0.013,
+          "trainR": 0.022
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 37,
+          "avgR": -0.121,
+          "trainR": 0.022
+        }
+      ],
+      "train": {
+        "n": 1283,
+        "avgR": 0.017,
+        "win": 46.8,
+        "pf": 1.06,
+        "days": 9.3,
+        "ret": 0.53,
+        "gross": 0.065
+      },
+      "test": {
+        "n": 999,
+        "avgR": -0.008,
+        "win": 42.5,
+        "pf": 0.97,
+        "days": 8.5,
+        "ret": 0.4,
+        "gross": 0.039
+      },
+      "test_all_filters": {
+        "n": 956,
+        "avgR": -0.016,
+        "win": 42.7,
+        "pf": 0.95,
+        "days": 8.6,
+        "ret": 0.26,
+        "gross": 0.031
+      }
+    },
+    "Mansfield Stage-2 Breakout | Weeks": {
+      "params": {
+        "setup": "Mansfield Stage-2 Breakout",
+        "hold": 30,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Mansfield relative strength vs NIFTY turns positive while price is above a rising 30-week average (Weinstein stage 2) on \u22651.3\u00d7 volume",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "2.0",
+            "ema21"
+          ],
+          "n": 117,
+          "avgR": 0.004,
+          "trainR": -0.004
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "trail"
+          ],
+          "n": 94,
+          "avgR": 0.386,
+          "trainR": 0.01
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 231,
+          "avgR": 0.315,
+          "trainR": 0.175
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 110,
+          "avgR": -0.113,
+          "trainR": 0.244
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 180,
+          "avgR": 0.375,
+          "trainR": 0.192
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 204,
+          "avgR": -0.042,
+          "trainR": 0.227
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 114,
+          "avgR": 0.112,
+          "trainR": 0.179
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 28,
+          "avgR": -0.339,
+          "trainR": 0.174
+        }
+      ],
+      "train": {
+        "n": 1274,
+        "avgR": 0.163,
+        "win": 46.9,
+        "pf": 1.35,
+        "days": 21.9,
+        "ret": 1.64,
+        "gross": 0.214
+      },
+      "test": {
+        "n": 1078,
+        "avgR": 0.148,
+        "win": 45.1,
+        "pf": 1.34,
+        "days": 20.9,
+        "ret": 1.58,
+        "gross": 0.196
+      },
+      "test_all_filters": {
+        "n": 1016,
+        "avgR": 0.152,
+        "win": 46.1,
+        "pf": 1.35,
+        "days": 21.5,
+        "ret": 1.49,
+        "gross": 0.2
+      }
+    },
+    "Mansfield Stage-2 Breakout | Months": {
+      "params": {
+        "setup": "Mansfield Stage-2 Breakout",
+        "hold": 60,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Mansfield relative strength vs NIFTY turns positive while price is above a rising 30-week average (Weinstein stage 2) on \u22651.3\u00d7 volume",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "2.0",
+            "ema21"
+          ],
+          "n": 117,
+          "avgR": 0.035,
+          "trainR": 0.062
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 86,
+          "avgR": 0.904,
+          "trainR": 0.143
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 231,
+          "avgR": 0.438,
+          "trainR": 0.352
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 94,
+          "avgR": -0.3,
+          "trainR": 0.388
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 133,
+          "avgR": 0.637,
+          "trainR": 0.287
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 204,
+          "avgR": -0.016,
+          "trainR": 0.364
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 114,
+          "avgR": 0.073,
+          "trainR": 0.295
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 28,
+          "avgR": -0.448,
+          "trainR": 0.275
+        }
+      ],
+      "train": {
+        "n": 1274,
+        "avgR": 0.259,
+        "win": 43.2,
+        "pf": 1.47,
+        "days": 35.6,
+        "ret": 2.54,
+        "gross": 0.307
+      },
+      "test": {
+        "n": 1007,
+        "avgR": 0.23,
+        "win": 42.4,
+        "pf": 1.45,
+        "days": 33.9,
+        "ret": 2.52,
+        "gross": 0.277
+      },
+      "test_all_filters": {
+        "n": 979,
+        "avgR": 0.241,
+        "win": 42.1,
+        "pf": 1.46,
+        "days": 34.0,
+        "ret": 2.37,
+        "gross": 0.289
+      }
+    },
+    "Minervini VCP Breakout | Days": {
+      "params": {
+        "setup": "Minervini VCP Breakout",
+        "hold": 10,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Minervini trend template (Close>SMA50>SMA150>SMA200, SMA200 rising, \u226530% above 52w low, within 25% of 52w high, beating NIFTY) + tight 10-day base with drying volume, then breakout on \u22651.4\u00d7 volume",
+      "validated": false,
+      "robust_share": 0.0,
+      "positive_years": 0.38,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 124,
+          "avgR": -0.098,
+          "trainR": 0.016
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 157,
+          "avgR": 0.19,
+          "trainR": -0.021
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 434,
+          "avgR": 0.003,
+          "trainR": 0.053
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 160,
+          "avgR": -0.04,
+          "trainR": 0.03
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 408,
+          "avgR": 0.053,
+          "trainR": 0.02
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 372,
+          "avgR": -0.094,
+          "trainR": 0.029
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 120,
+          "avgR": -0.087,
+          "trainR": 0.004
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 117,
+          "avgR": -0.184,
+          "trainR": -0.001
+        }
+      ],
+      "train": {
+        "n": 2110,
+        "avgR": -0.011,
+        "win": 46.5,
+        "pf": 0.96,
+        "days": 9.2,
+        "ret": 0.27,
+        "gross": 0.031
+      },
+      "test": {
+        "n": 1892,
+        "avgR": -0.017,
+        "win": 46.4,
+        "pf": 0.95,
+        "days": 9.2,
+        "ret": 0.25,
+        "gross": 0.025
+      },
+      "test_all_filters": {
+        "n": 1701,
+        "avgR": -0.005,
+        "win": 46.7,
+        "pf": 0.98,
+        "days": 9.2,
+        "ret": 0.37,
+        "gross": 0.037
+      }
+    },
+    "Minervini VCP Breakout | Weeks": {
+      "params": {
+        "setup": "Minervini VCP Breakout",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Minervini trend template (Close>SMA50>SMA150>SMA200, SMA200 rising, \u226530% above 52w low, within 25% of 52w high, beating NIFTY) + tight 10-day base with drying volume, then breakout on \u22651.4\u00d7 volume",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 124,
+          "avgR": 0.069,
+          "trainR": 0.119
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 157,
+          "avgR": 0.465,
+          "trainR": 0.101
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 434,
+          "avgR": 0.178,
+          "trainR": 0.223
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 134,
+          "avgR": -0.235,
+          "trainR": 0.241
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 341,
+          "avgR": 0.426,
+          "trainR": 0.174
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 372,
+          "avgR": 0.026,
+          "trainR": 0.246
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 120,
+          "avgR": -0.034,
+          "trainR": 0.202
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 39,
+          "avgR": -0.397,
+          "trainR": 0.193
+        }
+      ],
+      "train": {
+        "n": 1766,
+        "avgR": 0.18,
+        "win": 50.1,
+        "pf": 1.42,
+        "days": 23.6,
+        "ret": 2.18,
+        "gross": 0.219
+      },
+      "test": {
+        "n": 1721,
+        "avgR": 0.153,
+        "win": 48.9,
+        "pf": 1.34,
+        "days": 22.3,
+        "ret": 1.94,
+        "gross": 0.193
+      },
+      "test_all_filters": {
+        "n": 1655,
+        "avgR": 0.123,
+        "win": 47.3,
+        "pf": 1.26,
+        "days": 22.1,
+        "ret": 1.65,
+        "gross": 0.164
+      }
+    },
+    "Minervini VCP Breakout | Months": {
+      "params": {
+        "setup": "Minervini VCP Breakout",
+        "hold": 60,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Minervini trend template (Close>SMA50>SMA150>SMA200, SMA200 rising, \u226530% above 52w low, within 25% of 52w high, beating NIFTY) + tight 10-day base with drying volume, then breakout on \u22651.4\u00d7 volume",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.75,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 124,
+          "avgR": 0.207,
+          "trainR": 0.088
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 157,
+          "avgR": 0.522,
+          "trainR": 0.131
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 434,
+          "avgR": 0.345,
+          "trainR": 0.267
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 134,
+          "avgR": -0.272,
+          "trainR": 0.411
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 341,
+          "avgR": 0.786,
+          "trainR": 0.314
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 334,
+          "avgR": 0.076,
+          "trainR": 0.439
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 103,
+          "avgR": 0.059,
+          "trainR": 0.364
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "3.0",
+            "3R"
+          ],
+          "n": 39,
+          "avgR": -0.459,
+          "trainR": 0.346
+        }
+      ],
+      "train": {
+        "n": 1766,
+        "avgR": 0.328,
+        "win": 45.8,
+        "pf": 1.63,
+        "days": 37.1,
+        "ret": 3.62,
+        "gross": 0.368
+      },
+      "test": {
+        "n": 1666,
+        "avgR": 0.302,
+        "win": 47.3,
+        "pf": 1.59,
+        "days": 34.1,
+        "ret": 3.34,
+        "gross": 0.341
+      },
+      "test_all_filters": {
+        "n": 1584,
+        "avgR": 0.263,
+        "win": 44.9,
+        "pf": 1.49,
+        "days": 33.9,
+        "ret": 2.91,
+        "gross": 0.303
       }
     },
     "NR7 Breakout | Days": {
       "params": {
         "setup": "NR7 Breakout",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1388,107 +3934,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 618,
-          "avgR": -0.07
+          "avgR": -0.069,
+          "trainR": -0.017
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 797,
-          "avgR": 0.126
+          "n": 798,
+          "avgR": 0.121,
+          "trainR": -0.037
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1375,
-          "avgR": 0.022
+          "n": 1379,
+          "avgR": 0.021,
+          "trainR": 0.016
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 777,
-          "avgR": -0.101
+          "n": 780,
+          "avgR": -0.096,
+          "trainR": 0.018
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1189,
-          "avgR": 0.149
+          "n": 1190,
+          "avgR": 0.149,
+          "trainR": -0.002
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 1229,
-          "avgR": -0.034
+          "avgR": -0.038,
+          "trainR": 0.029
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 630,
-          "avgR": -0.063
+          "n": 631,
+          "avgR": -0.063,
+          "trainR": 0.018
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 165,
-          "avgR": -0.047
+          "n": 166,
+          "avgR": -0.046,
+          "trainR": 0.012
         }
       ],
       "train": {
-        "n": 6318,
+        "n": 6333,
         "avgR": 0.01,
         "win": 48.6,
         "pf": 1.04,
         "days": 9.5,
         "ret": 0.43,
-        "gross": 0.052
+        "gross": 0.053
       },
       "test": {
-        "n": 6780,
-        "avgR": 0.014,
+        "n": 6791,
+        "avgR": 0.013,
         "win": 48.8,
         "pf": 1.05,
         "days": 9.5,
-        "ret": 0.47,
-        "gross": 0.056
+        "ret": 0.46,
+        "gross": 0.055
+      },
+      "test_all_filters": {
+        "n": 6284,
+        "avgR": 0.004,
+        "win": 48.3,
+        "pf": 1.01,
+        "days": 9.5,
+        "ret": 0.34,
+        "gross": 0.046
       }
     },
     "NR7 Breakout | Weeks": {
       "params": {
         "setup": "NR7 Breakout",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1501,86 +4065,94 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 618,
-          "avgR": 0.003
+          "avgR": 0.005,
+          "trainR": 0.072
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 797,
-          "avgR": 0.337
+          "n": 798,
+          "avgR": 0.335,
+          "trainR": 0.045
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1375,
-          "avgR": 0.249
+          "n": 1379,
+          "avgR": 0.25,
+          "trainR": 0.151
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 777,
-          "avgR": -0.121
+          "n": 780,
+          "avgR": -0.116,
+          "trainR": 0.188
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1189,
-          "avgR": 0.587
+          "n": 1190,
+          "avgR": 0.58,
+          "trainR": 0.136
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 1229,
-          "avgR": 0.015
+          "avgR": 0.014,
+          "trainR": 0.228
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 630,
-          "avgR": -0.034
+          "n": 631,
+          "avgR": -0.029,
+          "trainR": 0.19
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 461,
-          "avgR": -0.156
+          "avgR": -0.156,
+          "trainR": 0.172
         }
       ],
       "train": {
-        "n": 8036,
+        "n": 8051,
         "avgR": 0.153,
         "win": 48.1,
         "pf": 1.35,
@@ -1589,19 +4161,29 @@
         "gross": 0.195
       },
       "test": {
-        "n": 7076,
+        "n": 7086,
         "avgR": 0.161,
         "win": 48.3,
         "pf": 1.37,
         "days": 23.3,
         "ret": 1.76,
         "gross": 0.203
+      },
+      "test_all_filters": {
+        "n": 6654,
+        "avgR": 0.142,
+        "win": 47.3,
+        "pf": 1.32,
+        "days": 23.2,
+        "ret": 1.49,
+        "gross": 0.184
       }
     },
     "NR7 Breakout | Months": {
       "params": {
         "setup": "NR7 Breakout",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1614,107 +4196,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 618,
-          "avgR": 0.073
+          "avgR": 0.076,
+          "trainR": 0.114
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 797,
-          "avgR": 0.536
+          "n": 798,
+          "avgR": 0.533,
+          "trainR": 0.099
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1375,
-          "avgR": 0.402
+          "n": 1379,
+          "avgR": 0.404,
+          "trainR": 0.281
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 777,
-          "avgR": -0.032
+          "n": 780,
+          "avgR": -0.02,
+          "trainR": 0.326
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 1189,
-          "avgR": 0.887
+          "n": 1190,
+          "avgR": 0.878,
+          "trainR": 0.267
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 1229,
-          "avgR": -0.004
+          "avgR": -0.004,
+          "trainR": 0.394
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 630,
-          "avgR": 0.018
+          "n": 631,
+          "avgR": 0.022,
+          "trainR": 0.324
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 455,
-          "avgR": -0.209
+          "avgR": -0.209,
+          "trainR": 0.299
         }
       ],
       "train": {
-        "n": 6293,
-        "avgR": 0.274,
-        "win": 44.5,
-        "pf": 1.5,
+        "n": 6307,
+        "avgR": 0.276,
+        "win": 44.6,
+        "pf": 1.51,
         "days": 36.6,
-        "ret": 2.81,
-        "gross": 0.316
+        "ret": 2.83,
+        "gross": 0.319
       },
       "test": {
-        "n": 7070,
-        "avgR": 0.278,
+        "n": 7080,
+        "avgR": 0.279,
         "win": 45.8,
-        "pf": 1.52,
+        "pf": 1.53,
         "days": 35.7,
-        "ret": 2.9,
-        "gross": 0.32
+        "ret": 2.91,
+        "gross": 0.321
+      },
+      "test_all_filters": {
+        "n": 6416,
+        "avgR": 0.258,
+        "win": 44.5,
+        "pf": 1.47,
+        "days": 35.9,
+        "ret": 2.6,
+        "gross": 0.301
       }
     },
     "RS Leader 20D High | Days": {
       "params": {
         "setup": "RS Leader 20D High",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1727,107 +4327,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 468,
-          "avgR": -0.11
+          "n": 469,
+          "avgR": -0.109,
+          "trainR": -0.061
         },
         {
           "year": 2020,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema5"
           ],
           "n": 538,
-          "avgR": -0.041
+          "avgR": -0.041,
+          "trainR": -0.067
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 868,
-          "avgR": 0.031
+          "n": 867,
+          "avgR": 0.032,
+          "trainR": -0.005
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 552,
-          "avgR": -0.057
+          "n": 553,
+          "avgR": -0.056,
+          "trainR": 0.007
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 907,
-          "avgR": 0.093
+          "avgR": 0.092,
+          "trainR": -0.002
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 820,
-          "avgR": -0.043
+          "avgR": -0.043,
+          "trainR": 0.018
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 450,
-          "avgR": -0.042
+          "avgR": -0.042,
+          "trainR": 0.008
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 537,
-          "avgR": -0.077
+          "n": 538,
+          "avgR": -0.075,
+          "trainR": 0.004
         }
       ],
       "train": {
-        "n": 4630,
-        "avgR": -0.002,
+        "n": 4633,
+        "avgR": -0.001,
         "win": 46.5,
-        "pf": 0.99,
+        "pf": 1.0,
         "days": 9.6,
-        "ret": 0.37,
+        "ret": 0.38,
         "gross": 0.033
       },
       "test": {
-        "n": 5140,
+        "n": 5142,
         "avgR": -0.017,
         "win": 45.0,
         "pf": 0.93,
         "days": 8.7,
         "ret": 0.17,
-        "gross": 0.017
+        "gross": 0.018
+      },
+      "test_all_filters": {
+        "n": 4188,
+        "avgR": -0.015,
+        "win": 45.2,
+        "pf": 0.94,
+        "days": 9.0,
+        "ret": 0.2,
+        "gross": 0.02
       }
     },
     "RS Leader 20D High | Weeks": {
       "params": {
         "setup": "RS Leader 20D High",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1840,107 +4458,125 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema5"
           ],
-          "n": 386,
-          "avgR": -0.056
+          "n": 387,
+          "avgR": -0.057,
+          "trainR": -0.075
         },
         {
           "year": 2020,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema5"
           ],
           "n": 538,
-          "avgR": -0.041
+          "avgR": -0.041,
+          "trainR": -0.067
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 868,
-          "avgR": 0.308
+          "n": 867,
+          "avgR": 0.31,
+          "trainR": 0.103
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 552,
-          "avgR": -0.11
+          "n": 553,
+          "avgR": -0.11,
+          "trainR": 0.167
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 907,
-          "avgR": 0.566
+          "avgR": 0.561,
+          "trainR": 0.121
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 820,
-          "avgR": 0.045
+          "avgR": 0.046,
+          "trainR": 0.215
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 450,
-          "avgR": 0.06
+          "avgR": 0.06,
+          "trainR": 0.188
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 504,
-          "avgR": -0.107
+          "n": 506,
+          "avgR": -0.102,
+          "trainR": 0.177
         }
       ],
       "train": {
-        "n": 6017,
+        "n": 6021,
         "avgR": 0.154,
         "win": 50.7,
         "pf": 1.39,
         "days": 24.8,
-        "ret": 2.14,
-        "gross": 0.189
+        "ret": 2.15,
+        "gross": 0.188
       },
       "test": {
-        "n": 5025,
+        "n": 5028,
         "avgR": 0.136,
         "win": 48.6,
         "pf": 1.4,
         "days": 20.3,
         "ret": 1.77,
         "gross": 0.171
+      },
+      "test_all_filters": {
+        "n": 4350,
+        "avgR": 0.153,
+        "win": 49.2,
+        "pf": 1.42,
+        "days": 22.5,
+        "ret": 1.94,
+        "gross": 0.189
       }
     },
     "RS Leader 20D High | Months": {
       "params": {
         "setup": "RS Leader 20D High",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -1953,107 +4589,485 @@
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "ema21"
           ],
-          "n": 386,
-          "avgR": -0.119
+          "n": 387,
+          "avgR": -0.118,
+          "trainR": -0.032
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 807,
-          "avgR": 0.695
+          "avgR": 0.695,
+          "trainR": -0.001
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 868,
-          "avgR": 0.54
+          "n": 867,
+          "avgR": 0.543,
+          "trainR": 0.292
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 552,
-          "avgR": -0.052
+          "n": 553,
+          "avgR": -0.048,
+          "trainR": 0.37
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 907,
-          "avgR": 0.945
+          "avgR": 0.94,
+          "trainR": 0.301
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 820,
-          "avgR": 0.062
+          "avgR": 0.064,
+          "trainR": 0.437
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 450,
-          "avgR": 0.114
+          "avgR": 0.114,
+          "trainR": 0.377
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 483,
-          "avgR": -0.134
+          "avgR": -0.134,
+          "trainR": 0.355
         }
       ],
       "train": {
-        "n": 4621,
+        "n": 4623,
         "avgR": 0.321,
         "win": 47.4,
         "pf": 1.65,
         "days": 39.9,
-        "ret": 4.0,
+        "ret": 4.01,
         "gross": 0.356
       },
       "test": {
-        "n": 5273,
+        "n": 5274,
         "avgR": 0.351,
         "win": 48.1,
         "pf": 1.77,
         "days": 38.7,
         "ret": 4.51,
-        "gross": 0.385
+        "gross": 0.386
+      },
+      "test_all_filters": {
+        "n": 4044,
+        "avgR": 0.328,
+        "win": 47.2,
+        "pf": 1.66,
+        "days": 39.3,
+        "ret": 3.89,
+        "gross": 0.364
+      }
+    },
+    "RSI Bullish Divergence | Days": {
+      "params": {
+        "setup": "RSI Bullish Divergence",
+        "hold": 10,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Price makes a lower swing low but RSI makes a higher low (from below 40), confirmed by a green close above yesterday's high",
+      "validated": false,
+      "robust_share": 0.37,
+      "positive_years": 0.29,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 9,
+          "avgR": -0.165,
+          "trainR": 0.075
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 26,
+          "avgR": 0.454,
+          "trainR": 0.044
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": -0.003,
+          "trainR": 0.156
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 7,
+          "avgR": 0.216,
+          "trainR": 0.144
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": -0.109,
+          "trainR": 0.151
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 63,
+          "avgR": -0.283,
+          "trainR": 0.092
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 4,
+          "avgR": -0.32,
+          "trainR": 0.051
+        }
+      ],
+      "train": {
+        "n": 123,
+        "avgR": 0.039,
+        "win": 45.5,
+        "pf": 1.13,
+        "days": 9.3,
+        "ret": 0.67,
+        "gross": 0.091
+      },
+      "test": {
+        "n": 163,
+        "avgR": -0.063,
+        "win": 42.3,
+        "pf": 0.83,
+        "days": 8.9,
+        "ret": -0.33,
+        "gross": -0.012
+      },
+      "test_all_filters": {
+        "n": 171,
+        "avgR": -0.043,
+        "win": 43.3,
+        "pf": 0.88,
+        "days": 8.9,
+        "ret": -0.1,
+        "gross": 0.01
+      }
+    },
+    "RSI Bullish Divergence | Weeks": {
+      "params": {
+        "setup": "RSI Bullish Divergence",
+        "hold": 30,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "2R"
+      },
+      "rule": "Price makes a lower swing low but RSI makes a higher low (from below 40), confirmed by a green close above yesterday's high",
+      "validated": false,
+      "robust_share": 0.37,
+      "positive_years": 0.71,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 9,
+          "avgR": 0.46,
+          "trainR": 0.05
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 26,
+          "avgR": 0.272,
+          "trainR": 0.104
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 27,
+          "avgR": 0.032,
+          "trainR": 0.2
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "1.5",
+            "2R"
+          ],
+          "n": 7,
+          "avgR": 0.414,
+          "trainR": 0.294
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "nifty",
+            "1.5",
+            "2R"
+          ],
+          "n": 27,
+          "avgR": 0.043,
+          "trainR": 0.306
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "1.5",
+            "2R"
+          ],
+          "n": 21,
+          "avgR": -0.387,
+          "trainR": 0.234
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "2.0",
+            "2R"
+          ],
+          "n": 4,
+          "avgR": -0.941,
+          "trainR": 0.158
+        }
+      ],
+      "train": {
+        "n": 123,
+        "avgR": 0.123,
+        "win": 45.5,
+        "pf": 1.25,
+        "days": 20.2,
+        "ret": 1.88,
+        "gross": 0.175
+      },
+      "test": {
+        "n": 121,
+        "avgR": 0.035,
+        "win": 44.6,
+        "pf": 1.07,
+        "days": 20.7,
+        "ret": 1.7,
+        "gross": 0.086
+      },
+      "test_all_filters": {
+        "n": 121,
+        "avgR": 0.035,
+        "win": 44.6,
+        "pf": 1.07,
+        "days": 20.7,
+        "ret": 1.7,
+        "gross": 0.086
+      }
+    },
+    "RSI Bullish Divergence | Months": {
+      "params": {
+        "setup": "RSI Bullish Divergence",
+        "hold": 60,
+        "filter": "nifty",
+        "market_filter": true,
+        "stop_atr": 2.0,
+        "exit": "2R"
+      },
+      "rule": "Price makes a lower swing low but RSI makes a higher low (from below 40), confirmed by a green close above yesterday's high",
+      "validated": false,
+      "robust_share": 0.4,
+      "positive_years": 0.43,
+      "folds": [
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 9,
+          "avgR": 0.624,
+          "trainR": 0.094
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 26,
+          "avgR": 0.244,
+          "trainR": 0.176
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 27,
+          "avgR": -0.135,
+          "trainR": 0.195
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "nifty",
+            "2.0",
+            "trail"
+          ],
+          "n": 7,
+          "avgR": 0.097,
+          "trainR": 0.226
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 42,
+          "avgR": -0.182,
+          "trainR": 0.339
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "nifty",
+            "2.0",
+            "3R"
+          ],
+          "n": 21,
+          "avgR": -0.124,
+          "trainR": 0.245
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "nifty",
+            "2.0",
+            "2R"
+          ],
+          "n": 4,
+          "avgR": -1.059,
+          "trainR": 0.183
+        }
+      ],
+      "train": {
+        "n": 123,
+        "avgR": 0.143,
+        "win": 45.5,
+        "pf": 1.26,
+        "days": 28.1,
+        "ret": 1.88,
+        "gross": 0.195
+      },
+      "test": {
+        "n": 136,
+        "avgR": -0.04,
+        "win": 36.0,
+        "pf": 0.94,
+        "days": 33.6,
+        "ret": 0.76,
+        "gross": 0.01
+      },
+      "test_all_filters": {
+        "n": 136,
+        "avgR": -0.04,
+        "win": 36.0,
+        "pf": 0.94,
+        "days": 33.6,
+        "ret": 0.76,
+        "gross": 0.01
       }
     },
     "RSI-2 Mean Reversion | Days": {
       "params": {
         "setup": "RSI-2 Mean Reversion",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 2.0,
         "exit": "3R"
@@ -2066,86 +5080,94 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "trail"
           ],
           "n": 943,
-          "avgR": -0.001
+          "avgR": -0.001,
+          "trainR": -0.028
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 1060,
-          "avgR": 0.064
+          "avgR": 0.064,
+          "trainR": -0.015
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 1573,
-          "avgR": 0.079
+          "avgR": 0.079,
+          "trainR": 0.034
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 587,
-          "avgR": -0.085
+          "avgR": -0.085,
+          "trainR": 0.057
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 866,
-          "avgR": 0.219
+          "avgR": 0.219,
+          "trainR": 0.038
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 1433,
-          "avgR": 0.039
+          "avgR": 0.039,
+          "trainR": 0.076
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 678,
-          "avgR": -0.033
+          "avgR": -0.033,
+          "trainR": 0.068
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
-          "n": 144,
-          "avgR": -0.182
+          "n": 147,
+          "avgR": -0.177,
+          "trainR": 0.059
         }
       ],
       "train": {
-        "n": 7485,
+        "n": 7488,
         "avgR": 0.054,
         "win": 48.9,
         "pf": 1.14,
@@ -2154,19 +5176,29 @@
         "gross": 0.114
       },
       "test": {
-        "n": 7284,
+        "n": 7287,
         "avgR": 0.046,
         "win": 50.3,
         "pf": 1.14,
         "days": 8.9,
         "ret": 0.8,
         "gross": 0.097
+      },
+      "test_all_filters": {
+        "n": 6779,
+        "avgR": 0.024,
+        "win": 48.5,
+        "pf": 1.07,
+        "days": 8.8,
+        "ret": 0.61,
+        "gross": 0.078
       }
     },
     "RSI-2 Mean Reversion | Weeks": {
       "params": {
         "setup": "RSI-2 Mean Reversion",
         "hold": 30,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2179,82 +5211,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 943,
-          "avgR": 0.152
+          "avgR": 0.152,
+          "trainR": 0.065
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1060,
-          "avgR": 0.379
+          "avgR": 0.379,
+          "trainR": 0.099
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 2027,
-          "avgR": 0.362
+          "avgR": 0.362,
+          "trainR": 0.184
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1255,
-          "avgR": -0.124
+          "avgR": -0.124,
+          "trainR": 0.25
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1379,
-          "avgR": 0.613
+          "avgR": 0.613,
+          "trainR": 0.18
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1905,
-          "avgR": -0.008
+          "avgR": -0.008,
+          "trainR": 0.254
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 1030,
-          "avgR": 0.065
+          "avgR": 0.065,
+          "trainR": 0.204
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 780,
-          "avgR": -0.133
+          "n": 782,
+          "avgR": -0.133,
+          "trainR": 0.191
         }
       ],
       "train": {
@@ -2267,19 +5307,29 @@
         "gross": 0.214
       },
       "test": {
-        "n": 10379,
+        "n": 10381,
         "avgR": 0.185,
         "win": 44.3,
         "pf": 1.34,
         "days": 19.7,
         "ret": 1.64,
         "gross": 0.24
+      },
+      "test_all_filters": {
+        "n": 8990,
+        "avgR": 0.157,
+        "win": 43.0,
+        "pf": 1.28,
+        "days": 19.4,
+        "ret": 1.4,
+        "gross": 0.214
       }
     },
     "RSI-2 Mean Reversion | Months": {
       "params": {
         "setup": "RSI-2 Mean Reversion",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2292,82 +5342,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 943,
-          "avgR": 0.305
+          "avgR": 0.305,
+          "trainR": 0.116
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1060,
-          "avgR": 0.642
+          "avgR": 0.642,
+          "trainR": 0.19
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 1573,
-          "avgR": 0.549
+          "avgR": 0.549,
+          "trainR": 0.346
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 587,
-          "avgR": -0.206
+          "avgR": -0.206,
+          "trainR": 0.43
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 866,
-          "avgR": 0.961
+          "avgR": 0.961,
+          "trainR": 0.345
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 1433,
-          "avgR": 0.165
+          "avgR": 0.165,
+          "trainR": 0.447
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 678,
-          "avgR": 0.112
+          "avgR": 0.112,
+          "trainR": 0.386
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 123,
-          "avgR": -0.677
+          "avgR": -0.677,
+          "trainR": 0.361
         }
       ],
       "train": {
@@ -2387,12 +5445,22 @@
         "days": 35.7,
         "ret": 3.82,
         "gross": 0.427
+      },
+      "test_all_filters": {
+        "n": 6947,
+        "avgR": 0.275,
+        "win": 44.5,
+        "pf": 1.51,
+        "days": 36.1,
+        "ret": 2.98,
+        "gross": 0.32
       }
     },
     "Squeeze Breakout | Days": {
       "params": {
         "setup": "Squeeze Breakout",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "2R"
@@ -2405,82 +5473,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema21"
           ],
           "n": 374,
-          "avgR": -0.042
+          "avgR": -0.042,
+          "trainR": -0.024
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema21"
           ],
           "n": 565,
-          "avgR": 0.173
+          "avgR": 0.173,
+          "trainR": -0.032
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 583,
-          "avgR": 0.104
+          "avgR": 0.104,
+          "trainR": 0.082
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 394,
-          "avgR": -0.154
+          "avgR": -0.154,
+          "trainR": 0.09
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 483,
-          "avgR": 0.09
+          "avgR": 0.09,
+          "trainR": 0.047
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 380,
-          "avgR": -0.254
+          "avgR": -0.254,
+          "trainR": 0.061
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 371,
-          "avgR": -0.157
+          "avgR": -0.157,
+          "trainR": 0.023
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 121,
-          "avgR": -0.181
+          "avgR": -0.184,
+          "trainR": 0.003
         }
       ],
       "train": {
@@ -2496,16 +5572,26 @@
         "n": 3271,
         "avgR": -0.016,
         "win": 45.8,
-        "pf": 0.96,
+        "pf": 0.95,
         "days": 8.6,
         "ret": 0.35,
         "gross": 0.032
+      },
+      "test_all_filters": {
+        "n": 2795,
+        "avgR": -0.07,
+        "win": 43.0,
+        "pf": 0.83,
+        "days": 8.5,
+        "ret": -0.07,
+        "gross": -0.015
       }
     },
     "Squeeze Breakout | Weeks": {
       "params": {
         "setup": "Squeeze Breakout",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2518,82 +5604,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 374,
-          "avgR": 0.026
+          "avgR": 0.026,
+          "trainR": -0.04
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 565,
-          "avgR": 0.414
+          "avgR": 0.414,
+          "trainR": 0.029
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 615,
-          "avgR": 0.324
+          "avgR": 0.324,
+          "trainR": 0.219
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 515,
-          "avgR": -0.129
+          "avgR": -0.129,
+          "trainR": 0.251
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 591,
-          "avgR": 0.414
+          "avgR": 0.414,
+          "trainR": 0.173
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 427,
-          "avgR": -0.261
+          "avgR": -0.261,
+          "trainR": 0.219
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 463,
-          "avgR": -0.185
+          "avgR": -0.185,
+          "trainR": 0.169
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 270,
-          "avgR": -0.306
+          "avgR": -0.306,
+          "trainR": 0.128
         }
       ],
       "train": {
@@ -2602,8 +5696,8 @@
         "win": 46.6,
         "pf": 1.21,
         "days": 22.8,
-        "ret": 1.31,
-        "gross": 0.142
+        "ret": 1.32,
+        "gross": 0.143
       },
       "test": {
         "n": 3820,
@@ -2613,12 +5707,22 @@
         "days": 19.4,
         "ret": 1.12,
         "gross": 0.142
+      },
+      "test_all_filters": {
+        "n": 3315,
+        "avgR": 0.03,
+        "win": 40.4,
+        "pf": 1.05,
+        "days": 19.1,
+        "ret": 0.48,
+        "gross": 0.084
       }
     },
     "Squeeze Breakout | Months": {
       "params": {
         "setup": "Squeeze Breakout",
         "hold": 60,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2631,82 +5735,90 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
           "n": 374,
-          "avgR": 0.054
+          "avgR": 0.054,
+          "trainR": -0.042
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 565,
-          "avgR": 0.554
+          "avgR": 0.554,
+          "trainR": 0.04
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 615,
-          "avgR": 0.5
+          "avgR": 0.5,
+          "trainR": 0.284
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 515,
-          "avgR": -0.11
+          "avgR": -0.109,
+          "trainR": 0.377
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 591,
-          "avgR": 0.796
+          "avgR": 0.796,
+          "trainR": 0.277
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 427,
-          "avgR": -0.109
+          "avgR": -0.109,
+          "trainR": 0.376
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 463,
-          "avgR": -0.175
+          "avgR": -0.175,
+          "trainR": 0.317
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 260,
-          "avgR": -0.415
+          "avgR": -0.415,
+          "trainR": 0.26
         }
       ],
       "train": {
@@ -2723,15 +5835,25 @@
         "avgR": 0.215,
         "win": 42.7,
         "pf": 1.37,
-        "days": 31.2,
+        "days": 31.3,
         "ret": 2.18,
         "gross": 0.261
+      },
+      "test_all_filters": {
+        "n": 3181,
+        "avgR": 0.134,
+        "win": 38.6,
+        "pf": 1.21,
+        "days": 30.8,
+        "ret": 1.26,
+        "gross": 0.182
       }
     },
     "Supertrend Flip | Days": {
       "params": {
         "setup": "Supertrend Flip",
         "hold": 10,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2739,112 +5861,130 @@
       "rule": "Supertrend(10,3) flips bullish on \u22651.2\u00d7 volume",
       "validated": false,
       "robust_share": 0.0,
-      "positive_years": 0.38,
+      "positive_years": 0.5,
       "folds": [
         {
           "year": 2019,
           "combo": [
-            "True",
+            "nifty",
             "1.5",
             "3R"
           ],
           "n": 256,
-          "avgR": -0.086
+          "avgR": -0.087,
+          "trainR": -0.004
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 326,
-          "avgR": 0.101
+          "avgR": 0.101,
+          "trainR": -0.017
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 335,
-          "avgR": 0.111
+          "avgR": 0.111,
+          "trainR": 0.02
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "2R"
           ],
           "n": 256,
-          "avgR": -0.044
+          "avgR": -0.044,
+          "trainR": 0.046
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 255,
-          "avgR": 0.12
+          "avgR": 0.12,
+          "trainR": 0.029
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 313,
-          "avgR": -0.133
+          "avgR": -0.133,
+          "trainR": 0.044
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 395,
-          "avgR": -0.131
+          "avgR": -0.131,
+          "trainR": 0.017
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 381,
-          "avgR": 0.0
+          "n": 383,
+          "avgR": 0.002,
+          "trainR": -0.003
         }
       ],
       "train": {
-        "n": 3324,
+        "n": 3326,
         "avgR": -0.002,
         "win": 48.3,
         "pf": 0.99,
         "days": 9.7,
-        "ret": 0.33,
+        "ret": 0.34,
         "gross": 0.032
       },
       "test": {
-        "n": 2517,
+        "n": 2519,
         "avgR": -0.01,
         "win": 48.2,
         "pf": 0.96,
         "days": 9.6,
         "ret": 0.29,
-        "gross": 0.024
+        "gross": 0.025
+      },
+      "test_all_filters": {
+        "n": 2519,
+        "avgR": -0.01,
+        "win": 48.2,
+        "pf": 0.96,
+        "days": 9.6,
+        "ret": 0.29,
+        "gross": 0.025
       }
     },
     "Supertrend Flip | Weeks": {
       "params": {
         "setup": "Supertrend Flip",
         "hold": 30,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2857,87 +5997,95 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema5"
           ],
           "n": 334,
-          "avgR": -0.011
+          "avgR": -0.011,
+          "trainR": -0.062
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
           "n": 326,
-          "avgR": 0.351
+          "avgR": 0.351,
+          "trainR": 0.011
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 335,
-          "avgR": 0.307
+          "avgR": 0.307,
+          "trainR": 0.129
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 403,
-          "avgR": -0.009
+          "avgR": -0.009,
+          "trainR": 0.172
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 382,
-          "avgR": 0.539
+          "avgR": 0.539,
+          "trainR": 0.131
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 380,
-          "avgR": -0.05
+          "avgR": -0.05,
+          "trainR": 0.203
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 395,
-          "avgR": -0.151
+          "avgR": -0.151,
+          "trainR": 0.165
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 311,
-          "avgR": -0.196
+          "n": 313,
+          "avgR": -0.195,
+          "trainR": 0.123
         }
       ],
       "train": {
-        "n": 3254,
-        "avgR": 0.093,
+        "n": 3256,
+        "avgR": 0.092,
         "win": 49.2,
         "pf": 1.24,
         "days": 25.3,
@@ -2945,19 +6093,29 @@
         "gross": 0.127
       },
       "test": {
-        "n": 2866,
+        "n": 2868,
         "avgR": 0.096,
         "win": 48.6,
         "pf": 1.27,
         "days": 22.2,
         "ret": 1.51,
         "gross": 0.131
+      },
+      "test_all_filters": {
+        "n": 2713,
+        "avgR": 0.094,
+        "win": 48.0,
+        "pf": 1.24,
+        "days": 24.2,
+        "ret": 1.48,
+        "gross": 0.128
       }
     },
     "Supertrend Flip | Months": {
       "params": {
         "setup": "Supertrend Flip",
         "hold": 60,
+        "filter": "any",
         "market_filter": false,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -2970,87 +6128,95 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema21"
           ],
           "n": 334,
-          "avgR": 0.018
+          "avgR": 0.018,
+          "trainR": -0.055
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "ema21"
           ],
           "n": 326,
-          "avgR": 0.326
+          "avgR": 0.326,
+          "trainR": -0.021
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 335,
-          "avgR": 0.355
+          "avgR": 0.355,
+          "trainR": 0.215
         },
         {
           "year": 2022,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 403,
-          "avgR": -0.022
+          "avgR": -0.022,
+          "trainR": 0.249
         },
         {
           "year": 2023,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 382,
-          "avgR": 0.956
+          "avgR": 0.956,
+          "trainR": 0.188
         },
         {
           "year": 2024,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 380,
-          "avgR": -0.021
+          "avgR": -0.021,
+          "trainR": 0.323
         },
         {
           "year": 2025,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 395,
-          "avgR": -0.14
+          "avgR": -0.14,
+          "trainR": 0.272
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
-          "n": 293,
-          "avgR": -0.212
+          "n": 294,
+          "avgR": -0.215,
+          "trainR": 0.216
         }
       ],
       "train": {
-        "n": 3236,
-        "avgR": 0.178,
+        "n": 3237,
+        "avgR": 0.177,
         "win": 45.4,
         "pf": 1.35,
         "days": 41.7,
@@ -3058,19 +6224,422 @@
         "gross": 0.212
       },
       "test": {
-        "n": 2848,
+        "n": 2849,
         "avgR": 0.162,
         "win": 42.8,
         "pf": 1.35,
         "days": 35.3,
-        "ret": 2.06,
-        "gross": 0.197
+        "ret": 2.05,
+        "gross": 0.196
+      },
+      "test_all_filters": {
+        "n": 2466,
+        "avgR": 0.125,
+        "win": 42.3,
+        "pf": 1.24,
+        "days": 38.2,
+        "ret": 1.54,
+        "gross": 0.161
+      }
+    },
+    "TTM Squeeze Fire | Days": {
+      "params": {
+        "setup": "TTM Squeeze Fire",
+        "hold": 10,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 1.5,
+        "exit": "3R"
+      },
+      "rule": "Bollinger Bands inside Keltner Channels for \u22655 days (TTM squeeze), squeeze releases with rising positive momentum, above EMA50",
+      "validated": false,
+      "robust_share": 0.6,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 244,
+          "avgR": -0.04,
+          "trainR": 0.06
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "2.0",
+            "2R"
+          ],
+          "n": 344,
+          "avgR": 0.165,
+          "trainR": 0.023
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 309,
+          "avgR": 0.133,
+          "trainR": 0.076
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 219,
+          "avgR": -0.063,
+          "trainR": 0.09
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 267,
+          "avgR": 0.074,
+          "trainR": 0.067
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 232,
+          "avgR": -0.152,
+          "trainR": 0.068
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 203,
+          "avgR": -0.05,
+          "trainR": 0.042
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 155,
+          "avgR": 0.015,
+          "trainR": 0.034
+        }
+      ],
+      "train": {
+        "n": 2320,
+        "avgR": 0.033,
+        "win": 49.1,
+        "pf": 1.11,
+        "days": 9.3,
+        "ret": 0.58,
+        "gross": 0.079
+      },
+      "test": {
+        "n": 1973,
+        "avgR": 0.026,
+        "win": 49.0,
+        "pf": 1.09,
+        "days": 9.3,
+        "ret": 0.58,
+        "gross": 0.072
+      },
+      "test_all_filters": {
+        "n": 1581,
+        "avgR": -0.017,
+        "win": 46.1,
+        "pf": 0.95,
+        "days": 9.2,
+        "ret": 0.21,
+        "gross": 0.03
+      }
+    },
+    "TTM Squeeze Fire | Weeks": {
+      "params": {
+        "setup": "TTM Squeeze Fire",
+        "hold": 30,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 2.0,
+        "exit": "3R"
+      },
+      "rule": "Bollinger Bands inside Keltner Channels for \u22655 days (TTM squeeze), squeeze releases with rising positive momentum, above EMA50",
+      "validated": false,
+      "robust_share": 0.8,
+      "positive_years": 0.5,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "1.5",
+            "ema21"
+          ],
+          "n": 244,
+          "avgR": 0.039,
+          "trainR": 0.106
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 344,
+          "avgR": 0.422,
+          "trainR": 0.09
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 309,
+          "avgR": 0.303,
+          "trainR": 0.237
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 219,
+          "avgR": -0.027,
+          "trainR": 0.256
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 267,
+          "avgR": 0.519,
+          "trainR": 0.214
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 232,
+          "avgR": -0.11,
+          "trainR": 0.261
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 203,
+          "avgR": -0.095,
+          "trainR": 0.217
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "2.0",
+            "3R"
+          ],
+          "n": 143,
+          "avgR": -0.129,
+          "trainR": 0.19
+        }
+      ],
+      "train": {
+        "n": 2308,
+        "avgR": 0.17,
+        "win": 48.7,
+        "pf": 1.39,
+        "days": 23.0,
+        "ret": 1.72,
+        "gross": 0.215
+      },
+      "test": {
+        "n": 1961,
+        "avgR": 0.162,
+        "win": 47.3,
+        "pf": 1.38,
+        "days": 21.4,
+        "ret": 1.86,
+        "gross": 0.207
+      },
+      "test_all_filters": {
+        "n": 1630,
+        "avgR": 0.099,
+        "win": 44.2,
+        "pf": 1.21,
+        "days": 21.4,
+        "ret": 1.05,
+        "gross": 0.145
+      }
+    },
+    "TTM Squeeze Fire | Months": {
+      "params": {
+        "setup": "TTM Squeeze Fire",
+        "hold": 60,
+        "filter": "any",
+        "market_filter": false,
+        "stop_atr": 3.0,
+        "exit": "3R"
+      },
+      "rule": "Bollinger Bands inside Keltner Channels for \u22655 days (TTM squeeze), squeeze releases with rising positive momentum, above EMA50",
+      "validated": true,
+      "robust_share": 0.8,
+      "positive_years": 0.62,
+      "folds": [
+        {
+          "year": 2019,
+          "combo": [
+            "any",
+            "1.5",
+            "ema21"
+          ],
+          "n": 244,
+          "avgR": 0.072,
+          "trainR": 0.089
+        },
+        {
+          "year": 2020,
+          "combo": [
+            "any",
+            "3.0",
+            "2R"
+          ],
+          "n": 344,
+          "avgR": 0.582,
+          "trainR": 0.104
+        },
+        {
+          "year": 2021,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 309,
+          "avgR": 0.596,
+          "trainR": 0.312
+        },
+        {
+          "year": 2022,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 219,
+          "avgR": -0.081,
+          "trainR": 0.385
+        },
+        {
+          "year": 2023,
+          "combo": [
+            "any",
+            "1.5",
+            "3R"
+          ],
+          "n": 267,
+          "avgR": 0.959,
+          "trainR": 0.32
+        },
+        {
+          "year": 2024,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 232,
+          "avgR": -0.03,
+          "trainR": 0.425
+        },
+        {
+          "year": 2025,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 203,
+          "avgR": 0.022,
+          "trainR": 0.372
+        },
+        {
+          "year": 2026,
+          "combo": [
+            "any",
+            "3.0",
+            "3R"
+          ],
+          "n": 139,
+          "avgR": -0.13,
+          "trainR": 0.339
+        }
+      ],
+      "train": {
+        "n": 2304,
+        "avgR": 0.311,
+        "win": 47.8,
+        "pf": 1.62,
+        "days": 39.3,
+        "ret": 3.38,
+        "gross": 0.351
+      },
+      "test": {
+        "n": 1957,
+        "avgR": 0.317,
+        "win": 46.7,
+        "pf": 1.66,
+        "days": 33.2,
+        "ret": 3.31,
+        "gross": 0.36
+      },
+      "test_all_filters": {
+        "n": 1626,
+        "avgR": 0.239,
+        "win": 43.2,
+        "pf": 1.45,
+        "days": 33.3,
+        "ret": 2.17,
+        "gross": 0.283
       }
     },
     "Trend Pullback | Days": {
       "params": {
         "setup": "Trend Pullback",
         "hold": 10,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 2.0,
         "exit": "3R"
@@ -3083,107 +6652,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
-          "n": 641,
-          "avgR": -0.068
+          "n": 642,
+          "avgR": -0.069,
+          "trainR": 0.032
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 649,
-          "avgR": 0.106
+          "n": 650,
+          "avgR": 0.111,
+          "trainR": -0.001
         },
         {
           "year": 2021,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 994,
-          "avgR": 0.144
+          "avgR": 0.143,
+          "trainR": 0.065
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 440,
-          "avgR": -0.019
+          "avgR": -0.019,
+          "trainR": 0.095
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 699,
-          "avgR": 0.223
+          "avgR": 0.226,
+          "trainR": 0.078
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
           "n": 921,
-          "avgR": -0.012
+          "avgR": -0.012,
+          "trainR": 0.106
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
-          "n": 503,
-          "avgR": -0.106
+          "n": 504,
+          "avgR": -0.108,
+          "trainR": 0.083
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "2.0",
             "3R"
           ],
-          "n": 174,
-          "avgR": -0.202
+          "n": 175,
+          "avgR": -0.194,
+          "trainR": 0.064
         }
       ],
       "train": {
-        "n": 5377,
-        "avgR": 0.055,
-        "win": 48.4,
+        "n": 5380,
+        "avgR": 0.056,
+        "win": 48.3,
         "pf": 1.14,
         "days": 8.7,
-        "ret": 0.73,
-        "gross": 0.116
+        "ret": 0.74,
+        "gross": 0.117
       },
       "test": {
-        "n": 5021,
-        "avgR": 0.043,
+        "n": 5025,
+        "avgR": 0.044,
         "win": 48.5,
-        "pf": 1.11,
+        "pf": 1.12,
         "days": 8.7,
         "ret": 0.72,
-        "gross": 0.102
+        "gross": 0.103
+      },
+      "test_all_filters": {
+        "n": 4366,
+        "avgR": 0.028,
+        "win": 46.0,
+        "pf": 1.07,
+        "days": 8.4,
+        "ret": 0.58,
+        "gross": 0.091
       }
     },
     "Trend Pullback | Weeks": {
       "params": {
         "setup": "Trend Pullback",
         "hold": 30,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -3196,107 +6783,125 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "2R"
           ],
-          "n": 641,
-          "avgR": -0.057
+          "n": 642,
+          "avgR": -0.055,
+          "trainR": 0.16
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "2R"
           ],
-          "n": 649,
-          "avgR": 0.366
+          "n": 650,
+          "avgR": 0.371,
+          "trainR": 0.087
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "nifty",
             "2.0",
             "3R"
           ],
-          "n": 1139,
-          "avgR": 0.325
+          "n": 994,
+          "avgR": 0.334,
+          "trainR": 0.208
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 440,
-          "avgR": -0.147
+          "avgR": -0.147,
+          "trainR": 0.261
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 699,
-          "avgR": 0.478
+          "avgR": 0.472,
+          "trainR": 0.202
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 921,
-          "avgR": 0.047
+          "avgR": 0.047,
+          "trainR": 0.252
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 503,
-          "avgR": -0.094
+          "n": 504,
+          "avgR": -0.087,
+          "trainR": 0.212
         },
         {
           "year": 2026,
           "combo": [
-            "False",
+            "any",
             "3.0",
             "3R"
           ],
           "n": 499,
-          "avgR": -0.299
+          "avgR": -0.299,
+          "trainR": 0.184
         }
       ],
       "train": {
-        "n": 5365,
+        "n": 5367,
         "avgR": 0.162,
         "win": 49.1,
         "pf": 1.38,
         "days": 23.9,
-        "ret": 1.96,
+        "ret": 1.95,
         "gross": 0.204
       },
       "test": {
-        "n": 5491,
-        "avgR": 0.125,
-        "win": 46.0,
-        "pf": 1.26,
+        "n": 5349,
+        "avgR": 0.122,
+        "win": 45.9,
+        "pf": 1.25,
         "days": 21.5,
-        "ret": 1.5,
-        "gross": 0.173
+        "ret": 1.46,
+        "gross": 0.17
+      },
+      "test_all_filters": {
+        "n": 5080,
+        "avgR": 0.081,
+        "win": 44.0,
+        "pf": 1.16,
+        "days": 21.4,
+        "ret": 1.0,
+        "gross": 0.129
       }
     },
     "Trend Pullback | Months": {
       "params": {
         "setup": "Trend Pullback",
         "hold": 60,
+        "filter": "nifty",
         "market_filter": true,
         "stop_atr": 3.0,
         "exit": "3R"
@@ -3309,101 +6914,118 @@
         {
           "year": 2019,
           "combo": [
-            "False",
+            "any",
             "2.0",
-            "2R"
+            "3R"
           ],
-          "n": 641,
-          "avgR": 0.017
+          "n": 642,
+          "avgR": 0.08,
+          "trainR": 0.199
         },
         {
           "year": 2020,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
-          "n": 649,
-          "avgR": 0.724
+          "n": 650,
+          "avgR": 0.731,
+          "trainR": 0.15
         },
         {
           "year": 2021,
           "combo": [
-            "False",
+            "any",
             "2.0",
             "3R"
           ],
           "n": 1139,
-          "avgR": 0.438
+          "avgR": 0.438,
+          "trainR": 0.321
         },
         {
           "year": 2022,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 440,
-          "avgR": -0.124
+          "avgR": -0.124,
+          "trainR": 0.409
         },
         {
           "year": 2023,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 699,
-          "avgR": 0.83
+          "avgR": 0.818,
+          "trainR": 0.333
         },
         {
           "year": 2024,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 921,
-          "avgR": 0.158
+          "avgR": 0.158,
+          "trainR": 0.423
         },
         {
           "year": 2025,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
-          "n": 503,
-          "avgR": -0.058
+          "n": 504,
+          "avgR": -0.052,
+          "trainR": 0.371
         },
         {
           "year": 2026,
           "combo": [
-            "True",
+            "nifty",
             "3.0",
             "3R"
           ],
           "n": 162,
-          "avgR": -0.759
+          "avgR": -0.759,
+          "trainR": 0.33
         }
       ],
       "train": {
-        "n": 5365,
+        "n": 5367,
         "avgR": 0.297,
         "win": 45.7,
         "pf": 1.56,
         "days": 37.7,
         "ret": 3.29,
-        "gross": 0.339
+        "gross": 0.34
       },
       "test": {
-        "n": 5154,
-        "avgR": 0.291,
-        "win": 42.7,
-        "pf": 1.5,
-        "days": 31.1,
-        "ret": 2.65,
-        "gross": 0.341
+        "n": 5157,
+        "avgR": 0.298,
+        "win": 42.3,
+        "pf": 1.51,
+        "days": 31.7,
+        "ret": 2.69,
+        "gross": 0.348
+      },
+      "test_all_filters": {
+        "n": 4753,
+        "avgR": 0.2,
+        "win": 39.8,
+        "pf": 1.33,
+        "days": 31.6,
+        "ret": 1.94,
+        "gross": 0.249
       }
     }
   }

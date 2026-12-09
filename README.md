@@ -96,6 +96,16 @@ average turnover below ₹10 cr, price below EMA200, RSI above 78, or a downtren
 * T1 / T2 are 1.5R / 2.5R (weekly) or 2R / 3.5R (monthly).
 * Exit when price closes below EMA21 (weekly mode) or below the 10-week EMA (monthly mode), or on the time-exit date.
 
+## Advanced (Tier 1) additions
+| Area | What | Where | Tested? |
+|---|---|---|---|
+| Forensic & quality | Piotroski F-Score, Altman Z'' (emerging-market), Beneish M-Score, cash conversion (CFO/NI), accruals, 5-step DuPont, ROIC vs 12% hurdle → 0-100 quality score + red flags | `quality.py` | No: Yahoo keeps only ~4 years of statements. Shown as context; it adjusts the screener's fundamental points by −5…+4 |
+| New swing setups | Minervini trend template + VCP breakout, TTM Squeeze (Bollinger inside Keltner), Ichimoku cloud breakout, RSI regular & hidden bullish divergence, anchored VWAP (from 6-month low) reclaim, Fibonacci 50-61.8% pullback, Mansfield RS stage-2 breakout | `indicators.py`, `swing_engine.py` | Yes, 10-year walk-forward. Divergences failed; the rest validated on Weeks and/or Months |
+| Market filters | % of stocks above 200-DMA, India VIX, new highs vs lows | `swing_engine.market_context`, `rotation.breadth_now` | Yes. As trade filters they lowered results (+0.123R vs +0.154R), so they are dashboard context only |
+| Relative strength | Mansfield RS per stock; sector rotation graph (RRG-style RS-Ratio / RS-Momentum) | `rotation.py` | Display only |
+| Portfolio backtest | One account, max positions, sector cap, risk-based sizing, costs; CAGR, Sharpe, Sortino, max drawdown, Calmar vs NIFTY | `portfolio.py` → `reports/portfolio_backtest.html` | Out-of-sample 2019 → today |
+| Trade journal | Close trades, real win rate / R / expectancy / half-Kelly hint | `journal.py`, `Close a Trade.bat` | n/a |
+
 ## Customise
 * `universe.py`: add or remove symbols and sectors. Symbols are NSE codes without a suffix.
 * `screener.py` → `MODES` / `Settings`: horizons, ATR multiples, filters, AI weight.
@@ -105,4 +115,5 @@ average turnover below ₹10 cr, price below EMA200, RSI above 78, or a downtren
 * Yahoo Finance end-of-day data can lag by a day. Its fundamentals are sometimes missing or stale for Indian stocks.
 * The AI model's edge is small. Check the out-of-sample AUC and win rates shown on the dashboard. An AUC of
   about 0.53–0.55 is a mild tilt, not a crystal ball.
-* There are no delivery-percentage, FII/DII or option-chain inputs. Those need a paid or NSE-scraped data feed.
+* There are no delivery-percentage, FII/DII, pledged-share or option-chain inputs. Those need a paid or NSE-scraped data feed.
+* Elliott Wave, Wyckoff and harmonic patterns are left out on purpose: they are subjective and code versions are unreliable.

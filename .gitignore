@@ -1,5 +1,7 @@
 # personal trading data — never commit
 positions.csv
+journal.csv
+portfolio_summary.json
 *.xlsx
 *.xlsm
 

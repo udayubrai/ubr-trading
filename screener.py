@@ -8,7 +8,9 @@ import pandas as pd
 
 from ai_model import SwingAI
 from data import get_fundamentals, get_prices
-from indicators import add_all, pivots, weekly
+import quality
+from indicators import add_all, mansfield_rs, pivots, weekly
+from rotation import breadth_now, sector_rrg
 from universe import BENCHMARK, SECTORS, to_ticker
 
 MODES = {
@@ -88,6 +90,32 @@ def _score_technical(d: pd.DataFrame, w: pd.DataFrame, bench: pd.DataFrame):
     s["RelStrength"] = q
 
     return sum(s.values()), r, s, rs
+
+
+def _trend_template(d: pd.DataFrame, bench: pd.DataFrame) -> bool:
+    """Mark Minervini's stage-2 trend template on the latest bar."""
+    c = d.Close
+    s50, s150, s200 = c.rolling(50).mean(), c.rolling(150).mean(), c.rolling(200).mean()
+    b = bench.Close.reindex(d.index).ffill()
+    rs = c.pct_change(63).iloc[-1] - b.pct_change(63).iloc[-1]
+    x = c.iloc[-1]
+    return bool(x > s50.iloc[-1] > s150.iloc[-1] > s200.iloc[-1] and s200.iloc[-1] > s200.iloc[-23]
+                and x >= 1.3 * d.Low52.iloc[-1] and x >= 0.75 * d.High52.iloc[-1] and rs > 0)
+
+
+def _score_quality(q) -> tuple[int, list]:
+    """Adjustment (−5 … +4) from forensic/quality scores (Piotroski, Altman, Beneish, cash conversion, ROIC)."""
+    if q is None:
+        return 0, []
+    adj, r = 0, []
+    qs = q.QualityScore
+    if qs == qs:
+        if qs >= 75: adj += 4; r.append(f"High quality ({quality.badge_text(q)})")
+        elif qs >= 60: adj += 2
+        elif qs < 45: adj -= 2
+    if q.QualityFlags:
+        adj -= 3; r.append("⚠ " + q.QualityFlags)
+    return adj, r
 
 
 def _score_fundamental(f: pd.Series):
@@ -178,10 +206,14 @@ def run(settings: Settings, progress=lambda msg, frac: None):
         ai_prob = ai.fit_predict(frames, bench_ret60)
         ai_metrics = ai.metrics
 
-    fund = pd.DataFrame()
+    fund, qual = pd.DataFrame(), None
     if settings.use_fundamentals:
-        progress("Fetching fundamentals…", 0.70)
+        progress("Fetching fundamentals + annual statements…", 0.70)
         fund = get_fundamentals(list(frames), refresh=settings.refresh)
+        try:
+            qual = quality.analyse(list(frames), sym_sector, refresh=settings.refresh)
+        except Exception:
+            qual = None
 
     progress("Scoring & building trade plans…", 0.90)
     rows = []
@@ -190,6 +222,13 @@ def run(settings: Settings, progress=lambda msg, frac: None):
         turnover_cr = (d.Close * d.Volume).tail(20).mean() / 1e7
         tech, reasons, sub, rs = _score_technical(d, weekly(d), bench)
         fscore, freasons = (_score_fundamental(fund.loc[t]) if t in fund.index else (0, []))
+        q = qual.loc[t] if qual is not None and t in qual.index else None
+        qadj, qreasons = _score_quality(q)
+        fscore = int(np.clip(fscore + qadj, 0, 20))
+        freasons = freasons + qreasons
+        tt = _trend_template(d, bench)
+        if tt:
+            reasons.append("Minervini trend template ✓")
         rule = (tech + fscore) / (100 if settings.use_fundamentals else 80) * 100
         p = float(ai_prob.get(t, np.nan)) if settings.use_ai else np.nan
         final = rule if np.isnan(p) else (1 - settings.ai_weight) * rule + settings.ai_weight * p * 100
@@ -210,6 +249,10 @@ def run(settings: Settings, progress=lambda msg, frac: None):
             "RSI": round(x.RSI, 1), "ADX": round(x.ADX, 1), "VolRatio": round(x.VolRatio, 2),
             "Chg5D%": round(x.Ret5 * 100, 2), "Chg20D%": round(x.Ret20 * 100, 2),
             "RS_vs_Nifty%": round(rs * 100, 2), "Turnover_Cr": round(turnover_cr, 1),
+            "TrendTemplate": tt, "Mansfield": round(float(mansfield_rs(d.Close, bench.Close).iloc[-1]), 1),
+            "Quality": None if q is None or q.QualityScore != q.QualityScore else q.QualityScore,
+            "QualityNote": quality.badge_text(q) if q is not None else "",
+            "QualityFlags": q.QualityFlags if q is not None else "",
             "PE": f.get("PE"), "ROE%": None if f.get("ROE") is None else round(f.get("ROE") * 100, 1),
             "Eligible": not flags, "Flags": ", ".join(flags),
             "Why": "; ".join(reasons + freasons),
@@ -226,7 +269,12 @@ def run(settings: Settings, progress=lambda msg, frac: None):
         Eligible=("Eligible", "sum"), Avg20D=("Chg20D%", "mean"),
         AvgRS=("RS_vs_Nifty%", "mean")).round(1).sort_values("AvgScore", ascending=False)
 
+    try:
+        rrg = sector_rrg(prices, bench)
+    except Exception:
+        rrg = None
+    regime.update(breadth_now(prices))
     progress("Done", 1.0)
     return dict(picks=picks.reset_index(drop=True), all=allx.reset_index(drop=True),
                 sectors=sector_view, regime=regime, ai=ai_metrics, frames=frames,
-                settings=settings, missing=sorted(set(tickers) - set(frames)))
+                settings=settings, rrg=rrg, quality=qual, missing=sorted(set(tickers) - set(frames)))

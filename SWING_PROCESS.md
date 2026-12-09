@@ -16,8 +16,11 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
 
 ## B. Every trading day, after 15:30 (about 10 minutes)
 1. **Run `Run Daily Swing Report.bat`.** The dashboard opens with today's action list at the top.
-2. **Read the banner.**
+2. **Read the banner and market tiles.**
    - If the NIFTY regime is *Downtrend*, take fewer new buys.
+   - Breadth below 40%, India VIX above 20 or more new lows than new highs: the market is weak, so be selective.
+     (These are context only: as automatic filters they lowered backtest results.)
+   - *Sector rotation*: prefer buys in Leading / Improving sectors.
    - If the *Strategy health warning* shows, halve `--risk-pct`.
 3. **Handle exits first** (the *Open positions* table):
    - `SELL — stop-loss hit` or `SELL — target hit`: your GTT order should already have sold it. If not, sell at tomorrow's open.
@@ -29,6 +32,9 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
    - **Stop**: the stop-loss price. **Target**: where to sell (3R for most strategies).
    - **MaxHoldDays**: sell anyway after this many trading days if neither stop nor target was hit.
    - Open the chart under each row to check that the setup looks sensible, for example no earnings result due tomorrow.
+   - Check the **🏛 Quality** tag (0-100 from Piotroski, Altman Z'', Beneish M, cash conversion, ROIC). A red
+     **⚠** tag (weak Piotroski, Altman distress, Beneish red flag, low cash conversion) is a reason to skip or size down.
+     Quality is not backtested (Yahoo keeps only 4 years of statements), so treat it as a judgement aid.
 
 ## C. Next morning, 09:15–09:30
 1. Place the limit buys. Orders that don't fill are cancelled for the day.
@@ -36,18 +42,21 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
    For rule-based exits (EMA21 or trail), place a GTT stop-loss only.
 3. Add the filled trade to `positions.csv`. Copy the row from `reports/swing_orders_<date>.csv`
    and fill in the real `EntryDate` (YYYY-MM-DD) and `EntryPrice`.
-4. When you sell, delete that row from `positions.csv`. Keep your own log for tax and review.
+4. When you sell, run **`Close a Trade.bat`** (or `python journal.py close TICKER PRICE`). It moves the row from
+   `positions.csv` to `journal.csv` with net P&L after costs and R. Your real stats appear in the daily report.
 
 ## D. Every weekend (5 minutes)
 - Re-run `Run Swing Tuning.bat` monthly, or weekly if you like, so parameters use the latest data.
-- Review closed trades. Compare your results with the strategy's AvgNetR and Win% in the *Strategies* table.
+- Review closed trades in the *Trade journal* section. Compare your results with the strategy's AvgNetR and Win%.
+- After re-tuning, run **`Run Portfolio Backtest.bat`** to see the whole system as one account
+  (equity curve vs NIFTY, drawdown, Sharpe, Sortino, Calmar, year by year).
 
 ## E. Risk rules (non-negotiable)
 | Rule | Default |
 |---|---|
-| Risk per trade | 1% of capital (0.5% while learning or in a health warning) |
+| Risk per trade | 0.5% of capital (0.25% in a health warning) |
 | Max capital in one stock | 20% |
-| Max open positions | 10 |
+| Max open positions | 20 |
 | Max new buys per sector per day | 2 |
 | Never average down, never move a stop lower | always |
 | Skip a buy that gaps above BuyLimit | always |
@@ -58,7 +67,17 @@ walk-forward, after all Indian delivery costs. Only strategies that stayed profi
 - **PositiveYears** is how many of the 8 out-of-sample years (2019–2026) the strategy made money.
 - Every validated strategy lost money in 2022 and in 2026 so far. **Expect losing stretches of months.**
 
-## G. Honest limits
+## G. Whole-system backtest (Dec 2026, out-of-sample 2019 → 2026)
+| Account rules | CAGR | Max drawdown | Sharpe |
+|---|---|---|---|
+| 10 positions × 1% risk | 9.8% | −34.5% | 0.27 |
+| **20 positions × 0.5% risk (default)** | **13.0%** | **−28.5%** | **0.48** |
+| NIFTY 50 buy & hold (price) | 11.7% | −38.4% | 0.36 |
+
+The edge over simply holding NIFTY is small, and survivorship bias (today's stock list) likely eats part of it.
+The system's main benefit is a smaller drawdown and the rules, not a big return premium. Losing years happen (2019, 2025).
+
+## H. Honest limits
 - Backtests use **today's** list of large and mid caps (survivorship bias), so real results will be lower.
 - Results are per trade. Your capital limits which signals you can take.
 - Yahoo data can lag or be wrong. Check prices on Kite before ordering.

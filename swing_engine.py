@@ -1,13 +1,15 @@
 """Daily swing-trading engine (delivery / CNC, long only — no intraday).
 
-* 10 classic swing setups evaluated on daily candles (signal at the close, buy next day's open)
+* 18 swing setups evaluated on daily candles (signal at the close, buy next day's open)
+* market filters: NIFTY trend, breadth (% of stocks above 200-DMA), India VIX, or all three
 * vectorised backtester: every signal × stop width × exit rule × max holding period
 * Indian delivery costs: STT 0.1% both sides, stamp 0.015% buy, exchange + SEBI + GST, DP charge, slippage
 """
 import numpy as np
 import pandas as pd
 
-from indicators import add_all, ema, rsi
+from indicators import (add_all, anchored_vwap_from_low, chaikin_money_flow, ema, ichimoku, mansfield_rs,
+                        rolling_argmax_age, rolling_argmin_age, rsi, rsi_divergence, ttm_squeeze)
 
 # ----------------------------------------------------------------------- parameters
 STOP_ATR = [1.5, 2.0, 3.0]                       # initial stop distance (ATR multiples)
@@ -18,6 +20,33 @@ MAX_STOP_ATR = 4.0   # structural stops are capped at 4×ATR
 CHASE_ATR = 1.0      # skip the trade if next open gaps more than 1×ATR above the signal close
 COOLDOWN = 5         # bars before the same setup can fire again on the same stock
 W = max(HOLDS)
+VIX_MAX = 20.0       # India VIX below 20 = calm market
+BREADTH_MIN = 50.0   # at least half the stock list above its 200-day average
+FILTERS = {
+    "any": "No market filter",
+    "nifty": "NIFTY uptrend (NIFTY > EMA50 > EMA200)",
+    "breadth": f"Breadth ≥ {BREADTH_MIN:g}% of stocks above their 200-DMA",
+    "vix": f"India VIX < {VIX_MAX:g}",
+    "all": "NIFTY uptrend + breadth + calm VIX",
+}
+
+
+def filter_key(p: dict) -> str:
+    """Strategy params → market filter key (older swing_params.json used a True/False 'market_filter')."""
+    if "filter" in p:
+        return p["filter"]
+    return "nifty" if p.get("market_filter") else "any"
+
+
+def market_context(daily: dict, nifty: pd.DataFrame, vix: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Per-day market breadth (% of the stock list above its 200-day SMA) and India VIX close.
+    Note: the stock list is today's, so past breadth is a little optimistic (survivorship)."""
+    above = pd.DataFrame({t: (df.Close > df.Close.rolling(200).mean()).where(df.Close.rolling(200).count() >= 200)
+                          for t, df in daily.items()}).reindex(nifty.index)
+    ctx = pd.DataFrame(index=nifty.index)
+    ctx["Breadth"] = (above.mean(axis=1) * 100).round(1)
+    ctx["VIX"] = vix.Close.reindex(nifty.index).ffill() if vix is not None and len(vix) else np.nan
+    return ctx
 
 EXIT_TEXT = {
     "2R": "Target = entry + 2×risk",
@@ -29,7 +58,7 @@ EXIT_TEXT = {
 
 
 # ------------------------------------------------------------------------- features
-def prepare(df: pd.DataFrame, nifty: pd.DataFrame) -> pd.DataFrame:
+def prepare(df: pd.DataFrame, nifty: pd.DataFrame, ctx: pd.DataFrame | None = None) -> pd.DataFrame:
     d = add_all(df)
     c = d.Close
     d["EMA5"] = ema(c, 5)
@@ -46,6 +75,40 @@ def prepare(df: pd.DataFrame, nifty: pd.DataFrame) -> pd.DataFrame:
     ne50 = ema(nifty.Close, 50).reindex(d.index).ffill()
     ne200 = ema(nifty.Close, 200).reindex(d.index).ffill()
     d["MktOK"] = (n > ne50) & (ne50 > ne200 * 0.98)   # NIFTY uptrend regime
+    # ---- Tier-1 additions
+    for k in (50, 150, 200):
+        d[f"SMA{k}"] = c.rolling(k).mean()
+    d["Hi10"] = d.High.shift(1).rolling(10).max()
+    d["Lo10p"] = d.Low.shift(1).rolling(10).min()
+    d["Rng10"] = (d.Hi10 - d.Lo10p) / c.shift(1)
+    d["Rng50"] = (d.High.shift(1).rolling(50).max() - d.Low.shift(1).rolling(50).min()) / c.shift(1)
+    d["VolDry"] = d.Volume.shift(1).rolling(10).mean() < d.Volume.shift(1).rolling(50).mean()
+    d["TrendTemplate"] = ((c > d.SMA50) & (d.SMA50 > d.SMA150) & (d.SMA150 > d.SMA200)
+                          & (d.SMA200 > d.SMA200.shift(22)) & (c >= 1.3 * d.Low52) & (c >= 0.75 * d.High52)
+                          & (d.RS63 > 0))
+    d["SqzOn"], d["SqzMom"] = ttm_squeeze(d)
+    d["Tenkan"], d["Kijun"], d["SpanA"], d["SpanB"] = ichimoku(d)
+    d["CloudTop"] = d[["SpanA", "SpanB"]].max(axis=1, skipna=False)
+    d["CMF"] = chaikin_money_flow(d)
+    d["AVWAP"], d["AVWAPAge"] = anchored_vwap_from_low(d)
+    d["MansfieldRS"] = mansfield_rs(c, nifty.Close)
+    d["DivReg"], d["DivHid"], _ = rsi_divergence(d, d.RSI)
+    hi_age, lo_age = rolling_argmax_age(d.High, 60), rolling_argmin_age(d.Low, 150)
+    d["SwingHi"], d["SwingLo"] = d.High.rolling(60).max(), d.Low.rolling(150).min()
+    d["SwingHiAge"], d["SwingLoAge"] = hi_age, lo_age
+    rng = d.SwingHi - d.SwingLo
+    d["Fib50"], d["Fib618"], d["Fib786"] = d.SwingHi - 0.5 * rng, d.SwingHi - 0.618 * rng, d.SwingHi - 0.786 * rng
+    # ---- market filters (each is a boolean column F_<key>)
+    if ctx is not None:
+        cx = ctx.reindex(d.index).ffill()
+        d["Breadth"], d["VIX"] = cx.Breadth, cx.VIX
+    else:
+        d["Breadth"], d["VIX"] = np.nan, np.nan
+    d["F_any"] = True
+    d["F_nifty"] = d.MktOK
+    d["F_breadth"] = d.Breadth.fillna(100) >= BREADTH_MIN
+    d["F_vix"] = d.VIX.fillna(0) < VIX_MAX
+    d["F_all"] = d.F_nifty & d.F_breadth & d.F_vix
     return d
 
 
@@ -85,6 +148,45 @@ def setups(d: pd.DataFrame) -> dict:
         "NR7 Breakout": (
             d.NR7.shift(1).fillna(False).astype(bool) & (c > h.shift(1)) & up, l.shift(1),
             "Yesterday was the narrowest range of 7 days; today closes above it in an uptrend"),
+        # ---------------- Tier-1 additions
+        "Minervini VCP Breakout": (
+            d.TrendTemplate & (d.Rng10 < 0.12) & (d.Rng10 < 0.5 * d.Rng50) & d.VolDry & (c > d.Hi10)
+            & (d.VolRatio >= 1.4), d.Lo10p,
+            "Minervini trend template (Close>SMA50>SMA150>SMA200, SMA200 rising, ≥30% above 52w low, within 25% of "
+            "52w high, beating NIFTY) + tight 10-day base with drying volume, then breakout on ≥1.4× volume"),
+        "TTM Squeeze Fire": (
+            (d.SqzOn.shift(1).rolling(5).sum() >= 5) & ~d.SqzOn & (d.SqzMom > 0) & (d.SqzMom > d.SqzMom.shift(1))
+            & (c > d.EMA50), d.Lo10,
+            "Bollinger Bands inside Keltner Channels for ≥5 days (TTM squeeze), squeeze releases with rising "
+            "positive momentum, above EMA50"),
+        "Ichimoku Cloud Breakout": (
+            (c > d.CloudTop) & (c.shift(1) <= d.CloudTop.shift(1)) & (d.Tenkan > d.Kijun) & (c > c.shift(26))
+            & (d.SpanA > d.SpanB), d.Kijun,
+            "Close breaks above the Ichimoku cloud, Tenkan > Kijun, lagging span above price 26 days ago, "
+            "bullish cloud"),
+        "RSI Bullish Divergence": (
+            d.DivReg & (c > h.shift(1)) & (c > o) & (c > d.EMA200 * 0.9), d.Lo10,
+            "Price makes a lower swing low but RSI makes a higher low (from below 40), confirmed by a green "
+            "close above yesterday's high"),
+        "Hidden Bullish Divergence": (
+            d.DivHid & up & (c > h.shift(1)), d.Lo10,
+            "Uptrend; price makes a higher swing low while RSI makes a lower low (dip absorbed), then closes "
+            "above yesterday's high"),
+        "Anchored VWAP Reclaim": (
+            (d.AVWAPAge >= 20) & (l <= d.AVWAP * 1.005) & (c > d.AVWAP) & (c > o) & (c > d.EMA200)
+            & (d.CMF > 0), l,
+            "Dips to the VWAP anchored at the 6-month low and closes back above it (green candle, above EMA200, "
+            "Chaikin money flow positive)"),
+        "Fibonacci Golden Pullback": (
+            (d.SwingLoAge > d.SwingHiAge + 10) & (d.SwingHiAge >= 5) & (d.SwingHi / d.SwingLo >= 1.25)
+            & (l <= d.Fib50) & (l >= d.Fib786) & (c > d.Fib618) & (c > h.shift(1)) & (c > d.EMA200), d.Fib786,
+            "After a ≥25% rally, price retraces into the 50-61.8% Fibonacci zone (holding 78.6%) and closes "
+            "above yesterday's high"),
+        "Mansfield Stage-2 Breakout": (
+            (d.MansfieldRS > 0) & (d.MansfieldRS.shift(1) <= 0) & (c > d.SMA150)
+            & (d.SMA150 > d.SMA150.shift(20)) & (d.VolRatio >= 1.3), d.Lo10,
+            "Mansfield relative strength vs NIFTY turns positive while price is above a rising 30-week average "
+            "(Weinstein stage 2) on ≥1.3× volume"),
     }
     return S
 
@@ -109,7 +211,9 @@ def events(t: str, d: pd.DataFrame) -> pd.DataFrame:
     ev = pd.concat(parts, ignore_index=True)
     ev["Ticker"] = t
     ev["Date"] = d.index[ev.i]
-    ev["MktOK"] = d.MktOK.values[ev.i]
+    for f in FILTERS:
+        ev[f"F_{f}"] = d[f"F_{f}"].values[ev.i].astype(bool)
+    ev["MktOK"] = ev.F_nifty
     return ev
 
 
@@ -189,7 +293,9 @@ def simulate(ev: pd.DataFrame, d: pd.DataFrame, risk_inr: float = 10000, capital
                 cost = delivery_costs(entry, px, qty)
                 out.append(pd.DataFrame({
                     "Ticker": ev.Ticker.values, "Setup": ev.Setup.values, "Date": ev.Date.values,
-                    "MktOK": ev.MktOK.values, "StopATR": k, "Exit": ex, "Hold": hold,
+                    **{f"F_{f}": ev[f"F_{f}"].values for f in FILTERS},
+                    "EntryDate": d.index[j], "ExitDate": d.index[np.minimum(j + e, n - 1)], "RiskPS": risk,
+                    "StopATR": k, "Exit": ex, "Hold": hold,
                     "Entry": entry, "ExitPx": px, "Why": why, "Days": e + 1,
                     "GrossR": pnl / (risk * qty), "NetR": (pnl - cost) / (risk * qty),
                     "RetPct": (px / entry - 1) * 100, "done": done})[done])

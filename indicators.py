@@ -148,3 +148,113 @@ def pivots(df: pd.DataFrame, window: int = 60):
     res = highs[highs > last * 1.005]
     sup = lows[lows < last * 0.995]
     return (res.min() if len(res) else np.nan), (sup.max() if len(sup) else np.nan)
+
+
+# ------------------------------------------------------------------ advanced (Tier 1)
+def _windows(a: np.ndarray, n: int):
+    """Sliding windows of length n ending at each bar (first n-1 bars are NaN-padded)."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    pad = np.concatenate([np.full(n - 1, np.nan), a.astype(float)])
+    return sliding_window_view(pad, n)
+
+
+def rolling_argmin_age(low: pd.Series, n: int) -> np.ndarray:
+    """Bars since the lowest low of the last n bars (0 = today)."""
+    w = _windows(low.values, n)
+    w = np.where(np.isnan(w), np.inf, w)
+    return (n - 1 - w.argmin(axis=1)).astype(float)
+
+
+def rolling_argmax_age(high: pd.Series, n: int) -> np.ndarray:
+    w = _windows(high.values, n)
+    w = np.where(np.isnan(w), -np.inf, w)
+    return (n - 1 - w.argmax(axis=1)).astype(float)
+
+
+def keltner(df: pd.DataFrame, n: int = 20, mult: float = 1.5):
+    mid = ema(df["Close"], n)
+    a = atr(df, n)
+    return mid + mult * a, mid, mid - mult * a
+
+
+def ttm_squeeze(df: pd.DataFrame, n: int = 20):
+    """John Carter's TTM Squeeze. Returns (squeeze_on, momentum).
+    squeeze_on = Bollinger(20, 2) inside Keltner(20, 1.5 ATR); momentum = linear-regression value of
+    close minus the midpoint of the Donchian mid and SMA (positive = upward thrust)."""
+    bu, _, bl = bollinger(df["Close"], n, 2.0)
+    ku, _, kl = keltner(df, n, 1.5)
+    on = (bu < ku) & (bl > kl)
+    hh, ll = df["High"].rolling(n).max(), df["Low"].rolling(n).min()
+    base = df["Close"] - ((hh + ll) / 2 + df["Close"].rolling(n).mean()) / 2
+    x = np.arange(n) - (n - 1) / 2
+    w = _windows(base.values, n)
+    slope = (w * x).sum(axis=1) / (x ** 2).sum()
+    mom = pd.Series(w.mean(axis=1) + slope * (n - 1) / 2, index=df.index)
+    return on, mom
+
+
+def ichimoku(df: pd.DataFrame, t=9, k=26, s=52):
+    """Tenkan, Kijun, and the cloud *as plotted today* (spans computed 26 bars ago — no look-ahead)."""
+    mid = lambda n: (df["High"].rolling(n).max() + df["Low"].rolling(n).min()) / 2
+    tenkan, kijun = mid(t), mid(k)
+    span_a = ((tenkan + kijun) / 2).shift(k)
+    span_b = mid(s).shift(k)
+    return tenkan, kijun, span_a, span_b
+
+
+def chaikin_money_flow(df: pd.DataFrame, n: int = 20) -> pd.Series:
+    rng = (df["High"] - df["Low"]).replace(0, np.nan)
+    mfm = ((df["Close"] - df["Low"]) - (df["High"] - df["Close"])) / rng
+    return (mfm.fillna(0) * df["Volume"]).rolling(n).sum() / df["Volume"].rolling(n).sum()
+
+
+def anchored_vwap_from_low(df: pd.DataFrame, n: int = 126):
+    """VWAP anchored at the lowest low of the last n bars. Returns (avwap, bars since anchor)."""
+    tp = (df["High"] + df["Low"] + df["Close"]) / 3
+    pv = (tp * df["Volume"]).cumsum().values
+    vv = df["Volume"].cumsum().values
+    age = rolling_argmin_age(df["Low"], n)
+    idx = np.arange(len(df))
+    a = (idx - np.nan_to_num(age, nan=0)).astype(int)
+    prev_pv = np.where(a > 0, pv[np.maximum(a - 1, 0)], 0.0)
+    prev_v = np.where(a > 0, vv[np.maximum(a - 1, 0)], 0.0)
+    av = (pv - prev_pv) / np.where(vv - prev_v > 0, vv - prev_v, np.nan)
+    return pd.Series(av, index=df.index), pd.Series(age, index=df.index)
+
+
+def mansfield_rs(close: pd.Series, bench: pd.Series, n: int = 250) -> pd.Series:
+    """Mansfield relative strength: (stock/index ratio ÷ its 52-week average − 1) × 100. > 0 = leader."""
+    r = close / bench.reindex(close.index).ffill()
+    return (r / r.rolling(n, min_periods=120).mean() - 1) * 100
+
+
+def pivot_lows(low: pd.Series, k: int = 3) -> pd.Series:
+    """True at bar i when low[i] is the lowest of i-k … i+k. Only *known* k bars later."""
+    return low == low.rolling(2 * k + 1, center=True).min()
+
+
+def rsi_divergence(df: pd.DataFrame, r: pd.Series, k: int = 3, min_gap: int = 8, max_gap: int = 60):
+    """Bullish divergences, signalled on the bar the second pivot low is confirmed (k bars after it).
+    regular: price lower low, RSI higher low (selling momentum fading).
+    hidden:  price higher low, RSI lower low (trend-continuation dip)."""
+    low = df["Low"]
+    piv = pivot_lows(low, k).fillna(False).values
+    n = len(df)
+    pos = np.arange(n)
+    last_piv = pd.Series(np.where(piv, pos, np.nan)).ffill().values          # latest pivot at or before i
+    prev_piv = pd.Series(np.where(piv, pos, np.nan)).ffill().shift(1).values  # pivot before that one
+    reg = np.zeros(n, bool)
+    hid = np.zeros(n, bool)
+    L, R = low.values, r.values
+    for t in range(k, n):
+        p2 = t - k
+        if not piv[p2] or np.isnan(prev_piv[p2]):
+            continue
+        p1 = int(prev_piv[p2])
+        if not (min_gap <= p2 - p1 <= max_gap):
+            continue
+        if L[p2] < L[p1] and R[p2] > R[p1] and R[p1] < 40:
+            reg[t] = True
+        if L[p2] > L[p1] and R[p2] < R[p1] and R[p2] < 50:
+            hid[t] = True
+    return pd.Series(reg, index=df.index), pd.Series(hid, index=df.index), pd.Series(last_piv, index=df.index)
