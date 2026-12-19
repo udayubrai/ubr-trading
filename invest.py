@@ -17,7 +17,8 @@ import numpy as np
 import pandas as pd
 
 import accumulate as A
-from momentum import SECTOR_OF, buy_cost, next_rebalance, sell_cost
+from accumulate import CAP_OF, NAME_OF, SECTOR_OF
+from momentum import buy_cost, next_rebalance, sell_cost
 from universe import to_ticker
 
 ROOT = Path(__file__).parent
@@ -145,11 +146,11 @@ def plan(P, S, p: A.AParams, unit: float, trades: pd.DataFrame):
                 nxt = next((L for L in p.levels if x > -L), None)
                 why = f"next add below ₹{hi[t] * (1 - nxt):,.0f} ({-nxt * 100:.0f}% from high)" if nxt else "all dip levels bought"
         limit = round(px * 1.01, 2)
-        qty = int(units * (unit // limit)) if units else 0
+        if units and px > p.max_price:
+            units, action, why = 0, "HOLD", f"share price ₹{px:,.0f} is above your ₹{p.max_price:,.0f} limit: no adds"
+        qty = int(units * max(1, unit // limit)) if units else 0
         note = ""
-        if units and qty == 0:
-            note = f"1 share (₹{limit:,.0f}) costs more than your unit; skip, or buy 1 if you accept the extra weight"
-        rows.append(dict(Ticker=t, Sector=SECTOR_OF.get(t, ""), Action=action, Why=why, Units=units, Qty=qty, Limit=limit,
+        rows.append(dict(Ticker=t, Name=NAME_OF.get(t, t), Cap=CAP_OF.get(t, ""), Sector=SECTOR_OF.get(t, ""), Action=action, Why=why, Units=units, Qty=qty, Limit=limit,
                          Close=round(px, 2), Rank=rank.get(t, np.nan), FromHigh=round(x * 100, 1) if np.isfinite(x) else np.nan,
                          CAGR3y=round(S["cagr3"][t].iloc[i] * 100, 1), Ret1y=round(S["r12"][t].iloc[i] * 100, 1),
                          AboveSMA200=round((px / sma[t] - 1) * 100, 1) if np.isfinite(sma[t]) else np.nan,
@@ -196,21 +197,30 @@ def backtests(P, nifty, S, p: A.AParams):
 
 
 # --------------------------------------------------------------------------------------- HTML
-def stock_chart(P, S, t, trades):
-    import plotly.graph_objects as go
-    c = P["close"][t].dropna().tail(500)
-    hi = S["hi252"][t].reindex(c.index)
-    f = go.Figure()
-    f.add_scatter(x=c.index, y=c, name="Close", line=dict(color="#7c3aed", width=2))
-    f.add_scatter(x=c.index, y=S["sma200"][t].reindex(c.index), name="200-day avg", line=dict(color="#d97706", dash="dot"))
-    for L, col in zip(P_DEFAULT.levels, ["#0e7490", "#1d4ed8", "#15803d"]):
-        f.add_scatter(x=c.index, y=hi * (1 - L), name=f"add at −{L * 100:.0f}%", line=dict(color=col, dash="dash", width=1))
-    b = trades[(trades.Ticker == t) & (trades.Action.str.upper() == "BUY")]
-    if len(b):
-        f.add_scatter(x=b.Date, y=b.Price, mode="markers", name="your buys", marker=dict(color="#15803d", size=10, symbol="triangle-up"))
-    f.update_layout(height=460, margin=dict(l=50, r=10, t=10, b=30), template="plotly_white", hovermode="x unified",
-                    legend=dict(orientation="h", y=1.1))
-    return json.loads(f.to_json())
+def stock_chart(P, S, t, trades, p: A.AParams = P_DEFAULT):
+    """TradingView-style candlestick chart with the indicators this system uses:
+    200-day SMA (sell rule), 52-week high (dip base), the three add levels, volume, and your buys/sells."""
+    n = 504
+    o, h, l, c, v = (P[k][t].tail(n) for k in ("open", "high", "low", "close", "volume"))
+    ok = c.notna() & o.notna() & h.notna() & l.notna()
+    o, h, l, c, v = o[ok], h[ok], l[ok], c[ok], v[ok].fillna(0)
+    ts = [d.strftime("%Y-%m-%d") for d in c.index]
+    r2 = lambda x: round(float(x), 2) if np.isfinite(x) else None
+    arr = lambda ser: [r2(x) for x in ser.reindex(c.index)]
+    ind = [dict(name="SMA 200", color="#f7a21b", width=2, v=arr(S["sma200"][t])),
+           dict(name="52W High", id="hi", color="#2962ff", width=1, v=arr(S["hi252"][t]))]
+    for L, col in zip(p.levels, ["#26c6da", "#ab47bc", "#ef5350"]):
+        ind.append(dict(name=f"Add −{L * 100:.0f}%", color=col, width=1, style=2, of="hi", f=round(1 - L, 4)))
+    mk = []
+    for _, r in trades[trades.Ticker == t].sort_values("Date").iterrows():
+        d = r.Date.strftime("%Y-%m-%d")
+        if not ts or d < ts[0]:
+            continue
+        buy = r.Action.upper() == "BUY"
+        mk.append(dict(time=d, position="belowBar" if buy else "aboveBar", color="#089981" if buy else "#f23645",
+                       shape="arrowUp" if buy else "arrowDown", text=f"{'B' if buy else 'S'} {int(r.Qty)} @ {r.Price:,.0f}"))
+    rows = [[d, r2(a), r2(b), r2(x), r2(y), int(z)] for d, a, b, x, y, z in zip(ts, o, h, l, c, v)]
+    return dict(tv=1, symbol=t.replace(".NS", ""), name=NAME_OF.get(t, t), c=rows, ind=ind, markers=mk)
 
 
 def growth_chart(hist):
@@ -245,11 +255,12 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
         kpi("Backtest since 2020", f"{y7['XIRR %']:.0f}% / yr", f"NIFTY same days {y7['NIFTY XIRR %']:.0f}% · last 12m {y1['Profit %']:+.1f}%", "#1d4ed8")])
     cards = []
     for n, r in buys.sort_values(["Action", "Rank"]).reset_index(drop=True).iterrows():
-        fid = f"s{n}"
-        figs[fid] = stock_chart(P, S, r.Ticker, trades)
+        fid = f"c_{slug(r.Ticker)}"
+        if fid not in figs:
+            figs[fid] = stock_chart(P, S, r.Ticker, trades, p)
         qty_txt = f"Qty <b>{r.Qty}</b> · ₹{r.Qty * r.Limit:,.0f}" if r.Qty else "Qty <b>1?</b>"
         cards.append(f"""<div class="card" style="--sc:{sc(r.Sector)}" data-sector="{slug(r.Sector)}" data-search="{esc(r.Ticker + ' ' + r.Sector).lower()}">
-<div class="top"></div><div class="body"><div class="row1"><div class="tick">{esc(r.Ticker.replace('.NS', ''))}</div>
+<div class="top"></div><div class="body"><div class="row1"><div class="tick" title="{esc(r.Name)}">{esc(r.Ticker.replace('.NS', ''))} <small class="muted" style="font-size:11px">{esc(r.Cap)}</small></div>
 <div class="px" style="white-space:nowrap">{r.Action} ≤ <b>₹{fmt(r.Limit)}</b></div></div>
 <div class="row1" style="align-items:center">{sector_badge(r.Sector)}<span class="px" style="white-space:nowrap">{qty_txt}</span></div>
 <div class="tags"><span class="tag" style="--tc:#7c3aed">🏆 Rank {r.Rank:.0f}</span><span class="tag" style="--tc:#15803d">3y {r.CAGR3y:+.0f}%/yr</span>
@@ -258,14 +269,19 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
 (−10/−20/−30% from the 52-week high).{(' <b>' + esc(r.Note) + '</b>') if r.Note else ''}</p>
 <div class="foot"><span>ROE {fmt(r.ROE, 0)}% · PE {fmt(r.PE, 0)}</span><button class="btn" data-chart="{fid}" data-title="{esc(r.Ticker)}">📈 Chart</button></div>
 </div></div>""")
-    for t in mine.Ticker:
-        if not any(t == b for b in buys.Ticker):
-            figs[f"h_{slug(t)}"] = stock_chart(P, S, t, trades)
-    hcols = ["Ticker", "Sector", "Action", "Why", "HeldQty", "Invested", "Value", "PnL", "PnLPct", "Close", "FromHigh", "Rank"]
-    hold_html = (table(mine[hcols].round(2), hcols, sector_col="Sector", pill_col="Action", signed=("PnL", "PnLPct", "FromHigh"))
-                 if len(mine) else '<div class="banner">No holdings recorded yet. After you buy, run <code>python invest.py buy TICKER QTY PRICE</code>.</div>')
+    def chart_btn(t):
+        fid = f"c_{slug(t)}"
+        if fid not in figs:
+            figs[fid] = stock_chart(P, S, t, trades, p)
+        return f'<button class="btn" data-chart="{fid}" data-title="{esc(t)}">📈</button>'
+    T = T.assign(Chart=T.Ticker.map(chart_btn))
+    mine = T[T.HeldQty > 0]
+    buys = T[T.Action.isin(["BUY", "ADD"])]
+    hcols = ["Chart", "Ticker", "Sector", "Action", "Why", "HeldQty", "Invested", "Value", "PnL", "PnLPct", "Close", "FromHigh", "Rank"]
+    hold_html = (table(mine[hcols].round(2), hcols, sector_col="Sector", pill_col="Action", signed=("PnL", "PnLPct", "FromHigh"), raw=("Chart",))
+                 if len(mine) else '<div class="banner">No holdings recorded yet. After you buy, run <code>.\\trade buy TICKER QTY PRICE</code>.</div>')
     wl = T[T.Rank <= p.watch].sort_values("Rank")
-    wcols = ["Ticker", "Sector", "Rank", "Action", "Close", "CAGR3y", "Ret1y", "FromHigh", "AboveSMA200", "Add1", "Add2", "Add3", "ROE", "PE", "HeldQty"]
+    wcols = ["Chart", "Ticker", "Name", "Cap", "Sector", "Rank", "Action", "Close", "CAGR3y", "Ret1y", "FromHigh", "AboveSMA200", "Add1", "Add2", "Add3", "ROE", "PE", "HeldQty"]
     # backtest pieces
     L1, O1, m1 = runs["Last 12 months"]
     figs["g1"] = growth_chart(m1["hist"])
@@ -280,7 +296,7 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
     O1 = O1.sort_values("PnL", ascending=False) if len(O1) else O1
     body = f"""<div class="kpis">{k}</div>
 <div class="banner ok"><b>Routine:</b> after 15:30 open this report. Place the BUY/ADD orders below as limit orders for tomorrow's open
-(limit = today's close + 1%; skip if it opens higher), then record each fill with <code>python invest.py buy TICKER QTY PRICE</code>.
+(limit = today's close + 1%; skip if it opens higher), then record each fill with <code>.\\trade buy TICKER QTY PRICE</code>.
 One unit = ₹{unit:,.0f}. No stop-losses: dips are when you add, and stocks are sold only when the long-run story breaks.</div>
 <section data-sector-section><h2>🟢 Buy / add at tomorrow's open</h2>
 {'<div class="grid">' + ''.join(cards) + '</div>' if cards else '<div class="banner">Nothing to buy today. Wait for dips.</div>'}</section>
@@ -288,7 +304,7 @@ One unit = ₹{unit:,.0f}. No stop-losses: dips are when you add, and stocks are
 <section><h2>📌 Your portfolio <small>realised so far ₹{realised:+,.0f}</small></h2>{hold_html}</section>
 {chips([(s, int(n)) for s, n in wl.Sector.value_counts().items()], "Search ticker or sector…")}
 <section data-sector-section><h2>⭐ Watchlist: the {p.watch} best long-run compounders today <small>refreshed every quarter · add levels in ₹</small></h2>
-{table(wl[wcols + ["FundOK"]].round(1), wcols, sector_col="Sector", pill_col="Action", fade=lambda r: not r.FundOK, signed=("CAGR3y", "Ret1y", "FromHigh", "AboveSMA200"), nd=1)}</section>
+{table(wl[wcols + ["FundOK"]].round(1), wcols, sector_col="Sector", pill_col="Action", fade=lambda r: not r.FundOK, signed=("CAGR3y", "Ret1y", "FromHigh", "AboveSMA200"), nd=1, raw=("Chart",))}</section>
 
 <section><h2>🧾 Last 12 months, paper traded with these exact rules <small>{m1['start']:%d %b %Y} → {m1['end']:%d %b %Y} · ₹{unit:,.0f} per unit</small></h2>
 <div class="ichart" style="height:380px" data-fig="g1"></div>
@@ -304,7 +320,7 @@ nearly 1,000 to 1, so the result is decided by a few expensive stocks.</p></sect
 <p class="muted">Positive in {(R['Profit %'] > 0).mean() * 100:.0f}% of windows, beat NIFTY in {R['Beat NIFTY'].mean() * 100:.0f}%.
 Average {R['Profit %'].mean():+.1f}% vs NIFTY {R['NIFTY same days %'].mean():+.1f}%. Worst {R['Profit %'].min():+.1f}%.</p>
 {table(R, list(R.columns), signed=("Profit %", "NIFTY same days %"), nd=1)}</section>
-<section><h2>How it works</h2><p class="muted">Watchlist = top {p.watch} by compounder score (3-year CAGR, 12-month return ÷ volatility,
+<section><h2>How it works</h2><p class="muted">Universe = NIFTY 500 (large, mid and small caps), share price ≤ ₹{p.max_price:,.0f}. Watchlist = top {p.watch} by compounder score (3-year CAGR, 12-month return ÷ volatility,
 and how consistently the 1-year return stayed positive), ≥ ₹{A.MIN_TURNOVER_CR:.0f} cr daily turnover, refreshed every {p.reselect} trading days.
 Buy 1 unit when a stock joins; add 1 unit at −10%, 1 at −20% and 2 at −30% from its 52-week high; the ladder re-arms when it is back within 5%
 of its high. Sell only at a quarterly review, and only if the stock fell out of the top {2 * p.watch} and is below its 200-day average.
@@ -323,20 +339,21 @@ def main():
     ap.add_argument("--date")
     ap.add_argument("--unit", type=float, default=5000, help="rupees per buy unit")
     ap.add_argument("--watch", type=int, default=P_DEFAULT.watch)
+    ap.add_argument("--max-price", type=float, default=A.MAX_PRICE, help="skip stocks whose share price is above this")
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()
     if a.cmd:
         if a.ticker is None or a.qty is None or a.price is None:
             raise SystemExit("usage: python invest.py buy|sell TICKER QTY PRICE [--date YYYY-MM-DD]")
         return record(a.cmd, a.ticker, a.qty, a.price, a.date)
-    p = A.AParams(watch=a.watch, rupees=a.unit)
+    p = A.AParams(watch=a.watch, rupees=a.unit, max_price=a.max_price)
     print("[1/3] Prices…")
     P, nifty = A.load()
     now = datetime.now(IST)
     if now.weekday() < 5 and time(9, 15) <= now.time() < time(15, 31) and P["close"].index[-1].date() == now.date():
         P = {k: v.iloc[:-1] for k, v in P.items()}          # use completed candles only
         nifty = nifty.iloc[:-1]
-    S = A.compounder(P)
+    S = A.compounder(P, p.max_price)
     trades = read_trades()
     print("[2/3] Today's plan…")
     day, T, review_in, pos = plan(P, S, p, a.unit, trades)

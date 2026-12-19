@@ -13,6 +13,7 @@ and a ₹12,000 share get the same money). Add more when they fall. Sell only wh
 ## Rules
 | # | Rule |
 |---|---|
+| 0 | **Universe:** NIFTY 500 = 100 large + 150 mid + 250 small caps (`nifty500.csv`, NSE's list). **No stock priced above ₹5,000 a share** (`--max-price`) |
 | 1 | **Watchlist** = top 20 by compounder score: 3-year CAGR + 12-month return ÷ volatility + consistency (how often the 1-year return stayed positive). ≥ ₹5 cr daily turnover. Refreshed every quarter (63 trading days) |
 | 2 | Live check: skip stocks with ROE < 10%, debt/equity > 1.5 (non-banks) or earnings down > 25% |
 | 3 | **Buy 1 unit** when a stock joins the watchlist |
@@ -23,25 +24,29 @@ and a ₹12,000 share get the same money). Add more when they fall. Sell only wh
 ## Backtest (to 18 Dec 2026, ₹5,000 units, full charges). XIRR = yearly return on money as it went in
 | Period | Profit on money put in | XIRR | Same rupees, same days into NIFTY (XIRR) |
 |---|---|---|---|
-| Since Jan 2020 | +57.8% | **27.5%** | 11.2% |
-| Last 5 years | +36.7% | **20.3%** | 8.3% |
-| Last 3 years | +13.4% | **11.5%** | 5.5% |
-| Last 12 months | +7.1% (₹38.5k on ₹5.4 lakh) | **13.2%** | 9.4% |
+| Since Jan 2020 | +63.2% | **35.4%** | 10.8% |
+| Last 5 years | +49.6% | **31.1%** | 8.1% |
+| Last 3 years | +22.0% | **19.8%** | 5.4% |
+| Last 12 months | **+22.9%** | 50.1% (short holding periods inflate this) | 10.7% (+6.1% profit) |
 
-24 rolling 1-year windows since 2020: average +21% (NIFTY +11%), positive in 88%, beat NIFTY in 75%, worst −7.8%.
-Good years were +30–58%; 2024–26 were weak for the whole market. Buying a fixed 1 share instead of fixed rupees
+24 rolling 1-year windows since 2020: positive in 92%, beat NIFTY in 83%.
+Adding mid and small caps lifted every period (large-cap-only list: last 12 months +7.1%). **But small caps carry the
+biggest survivorship bias:** today's NIFTY 500 includes small caps that got in *because* they already rose. Real
+results will be lower, and small caps can fall 40–60% in a bad year. Buying a fixed 1 share instead of fixed rupees
 did much worse (since 2020: 14.6% vs 27.9% a year) because a few very expensive shares dominate.
-**Stock list is today's (survivorship bias): treat these as upper bounds.**
+**Treat all numbers as upper bounds.**
 
 Aggressive option: `--watch 10` (10 strongest stocks): higher average (+23% per 1-year window) but bigger swings
 and a weak last 3 years.
 
 ## Routine
 1. After 15:30 double-click **`1 - Quality Accumulator (daily).bat`** (set `--unit` inside it).
-2. Place the BUY / ADD orders as limit orders for the next open. Skip if it opens above the limit.
-3. Record fills from a terminal in this folder: `.\trade buy WELCORP 4 2350` / `.\trade sell WELCORP 4 2600`
+2. Click **Chart** on any card or row for a TradingView-style chart (candles, volume, SMA 200, 52-week high,
+   the −10/−20/−30% add lines, your buy/sell arrows; 3M–All ranges).
+3. Place the BUY / ADD orders as limit orders for the next open. Skip if it opens above the limit.
+4. Record fills from a terminal in this folder: `.\trade buy WELCORP 4 2350` / `.\trade sell WELCORP 4 2600`
    (kept in `my_trades.csv`, never committed). The report then shows your P&L and the next add prices.
-4. On the first run you get ~18 starter buys. You can spread them over a few weeks.
+5. On the first run you get ~18 starter buys. You can spread them over a few weeks.
 
 ---
 

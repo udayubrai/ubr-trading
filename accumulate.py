@@ -4,7 +4,7 @@ How a stock gets on the watchlist (price-based, so it can be backtested without 
   * compounder score = average of the cross-sectional z-scores of
         3-year CAGR, 12-month return ÷ volatility, and consistency
         (share of the last 3 years in which the trailing 1-year return was positive)
-  * ≥ ₹5 crore traded a day; the watchlist is the top `watch` stocks, refreshed every quarter (63 trading days)
+  * NIFTY 500 universe (large, mid and small caps), share price ≤ ₹5,000, ≥ ₹5 crore traded a day; the watchlist is the top `watch` stocks, refreshed every quarter (63 trading days)
   * live reports also drop stocks that fail a basic fundamentals check (ROE, debt, earnings growth); Yahoo keeps
     only ~4 years of statements, so that check cannot be backtested and is applied only to today's list
 
@@ -25,9 +25,27 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 import pandas as pd
 
-from momentum import ANCHOR, SECTOR_OF, buy_cost, is_rebalance, load, sell_cost  # noqa: F401  (load re-exported)
+from data import get_prices
+from momentum import ANCHOR, buy_cost, is_rebalance, sell_cost
+from universe import BENCHMARK, wide
+
+UNIVERSE = wide()
+SECTOR_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Sector))
+CAP_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Cap))
+NAME_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Name))
+MAX_PRICE = 5000.0                 # never buy a stock whose single share costs more than this
 
 MIN_TURNOVER_CR = 5.0
+
+
+def load(period: str = "10y", refresh: bool = False):
+    """NIFTY 500 (large + mid + small caps) daily OHLCV aligned to the NIFTY 50 calendar."""
+    px = get_prices(list(UNIVERSE.Ticker) + [BENCHMARK], period=period, refresh=refresh)
+    nifty = px.pop(BENCHMARK)
+    idx = nifty.index
+    f = lambda col: pd.DataFrame({t: df[col] for t, df in px.items()}).reindex(idx)
+    P = dict(open=f("Open"), high=f("High"), low=f("Low"), close=f("Close").ffill(limit=5), volume=f("Volume"))
+    return P, nifty
 REARM = 0.05
 
 
@@ -40,6 +58,7 @@ class AParams:
     units: tuple = (1, 1, 2)
     starter: bool = True
     sell: str = "break"               # "break" | "never"
+    max_price: float = MAX_PRICE      # skip any stock whose share price is above this
     mode: str = "ladder"              # "ladder" | "monthly" (buy one unit of every watchlist stock each month)
     reselect: int = 63
 
@@ -47,7 +66,7 @@ class AParams:
         return f"{self.mode} · watch {self.watch} · sell {self.sell}" + ("" if self.starter else " · no starter")
 
 
-def compounder(P: dict) -> dict:
+def compounder(P: dict, max_price: float = MAX_PRICE) -> dict:
     c = P["close"]
     r = c.pct_change(fill_method=None)
     vol = r.rolling(252, min_periods=200).std() * np.sqrt(252)
@@ -59,7 +78,7 @@ def compounder(P: dict) -> dict:
         return x.sub(x.mean(axis=1), axis=0).div(x.std(axis=1), axis=0)
     score = (z(cagr3) + z(r12 / vol) + z(consist)) / 3
     turnover = (c * P["volume"]).rolling(20).mean() / 1e7
-    score = score.where(turnover >= MIN_TURNOVER_CR)
+    score = score.where((turnover >= MIN_TURNOVER_CR) & (c <= max_price))
     hi252 = P["high"].rolling(252, min_periods=200).max()
     sma200 = c.rolling(200, min_periods=200).mean()
     return dict(score=score, rank=score.rank(axis=1, ascending=False), cagr3=cagr3, r12=r12, vol=vol,
@@ -114,7 +133,7 @@ def run(P: dict, nifty: pd.DataFrame, S: dict, p: AParams, start, end=None):
         for t, u, why in pending:
             j = pos[t]
             px = ov[i, j] if np.isfinite(ov[i, j]) else cv[i, j]
-            if not np.isfinite(px):
+            if not np.isfinite(px) or (u != "SELL" and px > p.max_price * 1.02):
                 continue
             if u == "SELL":
                 h = holdings.pop(t, None)
@@ -129,7 +148,7 @@ def run(P: dict, nifty: pd.DataFrame, S: dict, p: AParams, start, end=None):
                 armed.pop(t, None)
                 # mirror in NIFTY: sell the same fraction of index units as this position is of the invested cost
                 continue
-            q = int(u * (p.rupees // px if p.rupees > 0 else p.qty))
+            q = int(u * (max(1, p.rupees // px) if p.rupees > 0 else p.qty))
             if q <= 0:
                 continue
             val = q * px
