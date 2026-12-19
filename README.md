@@ -39,7 +39,7 @@ and a weak last 3 years.
 ## Routine
 1. After 15:30 double-click **`1 - Quality Accumulator (daily).bat`** (set `--unit` inside it).
 2. Place the BUY / ADD orders as limit orders for the next open. Skip if it opens above the limit.
-3. Record fills: `python invest.py buy WELCORP 4 2350` / `python invest.py sell HINDCOPPER 45 382`
+3. Record fills from a terminal in this folder: `.\trade buy WELCORP 4 2350` / `.\trade sell WELCORP 4 2600`
    (kept in `my_trades.csv`, never committed). The report then shows your P&L and the next add prices.
 4. On the first run you get ~18 starter buys. You can spread them over a few weeks.
 
