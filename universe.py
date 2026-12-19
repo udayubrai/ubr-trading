@@ -93,4 +93,28 @@ def wide() -> "pd.DataFrame":
     df["Sector"] = df.Industry.map(INDUSTRY_TO_SECTOR).fillna("Capital Goods & Infra")
     extra = [dict(Ticker=to_ticker(s), Name=s, Industry=sec, Sector=sec, Cap="Other")
              for sec, names in SECTORS.items() for s in names if to_ticker(s) not in set(df.Ticker)]
-    return pd.concat([df[["Ticker", "Name", "Industry", "Sector", "Cap"]], pd.DataFrame(extra)], ignore_index=True)
+    out = pd.concat([df[["Ticker", "Name", "Industry", "Sector", "Cap"]], pd.DataFrame(extra)], ignore_index=True)
+    mine = my_stocks()
+    if len(mine):
+        out = out[~out.Ticker.isin(mine.Ticker)]
+        out = pd.concat([out, mine.assign(Industry=mine.Sector)[["Ticker", "Name", "Industry", "Sector", "Cap"]]], ignore_index=True)
+    return out
+
+
+def my_stocks() -> "pd.DataFrame":
+    """Your own stocks to always check (my_stocks.csv: Symbol, Name, Sector, SME). A Symbol with a dot is used as the
+    Yahoo ticker as-is (e.g. CFF.BO for BSE); otherwise .NS is added (OBSCP-SM = NSE SME board)."""
+    from pathlib import Path
+    import pandas as pd
+    f = Path(__file__).parent / "my_stocks.csv"
+    if not f.exists():
+        return pd.DataFrame(columns=["Ticker", "Name", "Sector", "Cap", "SME"])
+    m = pd.read_csv(f, dtype=str).fillna("")
+    m["Ticker"] = m.Symbol.str.strip().map(lambda s: s if "." in s else to_ticker(s))
+    n500 = pd.read_csv(Path(__file__).parent / "nifty500.csv")
+    cap = dict(zip(n500.Symbol.map(to_ticker), n500.Cap))
+    m["Cap"] = [cap.get(t, "SME" if sme.lower() == "yes" else "Other") for t, sme in zip(m.Ticker, m.SME)]
+    m["Sector"] = m.Sector.replace("", "Capital Goods & Infra")
+    m["Name"] = [n or t for n, t in zip(m.Name, m.Ticker)]
+    m["SME"] = m.SME.str.lower().eq("yes")
+    return m[["Ticker", "Name", "Sector", "Cap", "SME"]]

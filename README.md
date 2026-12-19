@@ -41,8 +41,9 @@ and a weak last 3 years.
 
 ## Routine
 1. After 15:30 double-click **`1 - Quality Accumulator (daily).bat`** (set `--unit` inside it).
-2. Click **Chart** on any card or row for a TradingView-style chart (candles, volume, SMA 200, 52-week high,
-   the −10/−20/−30% add lines, your buy/sell arrows; 3M–All ranges).
+2. Click **Chart** on any card or row for a TradingView-style chart: candles, volume, SMA 200, 52-week high,
+   the −10/−20/−30% add lines, RSI 14 pane, your buy/sell arrows; timeframes 1h, 4h (last 6 months), 1D, 1W, 1M.
+   Your own stocks (`my_stocks.csv`) get their own section with a verdict: BUY/ADD, or WATCH and why not yet.
 3. Place the BUY / ADD orders as limit orders for the next open. Skip if it opens above the limit.
 4. Record fills from a terminal in this folder: `.\trade buy WELCORP 4 2350` / `.\trade sell WELCORP 4 2600`
    (kept in `my_trades.csv`, never committed). The report then shows your P&L and the next add prices.

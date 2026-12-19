@@ -223,7 +223,9 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:var(--en)
 .tvbar b{font-size:16px;color:#fff}.tvmut{color:#787b86;margin-right:auto}
 .tvbar button{background:transparent;border:0;color:#d1d4dc;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:13px}
 .tvbar button:hover{background:#2a2e39}.tvbar button.on{color:#2962ff;background:rgba(41,98,255,.12)}
-.tvwrap{position:relative;height:min(72vh,640px);margin-top:6px}
+.tvwrap{position:relative;height:min(58vh,520px);margin-top:6px}
+.tvrsi{position:relative;height:150px;border-top:1px solid #2a2e39}
+.tvbar button:disabled{opacity:.35;cursor:default}
 .tvleg{position:absolute;left:8px;top:6px;z-index:3;font-size:12.5px;line-height:1.55;pointer-events:none;color:#d1d4dc}
 .tvleg .tvmut{margin:0 2px 0 8px}.tvleg .tvmut:first-of-type{margin-left:6px}
 .modal{position:fixed;inset:0;background:rgba(2,6,23,.62);display:grid;place-items:center;z-index:50;padding:20px}
@@ -259,57 +261,103 @@ document.querySelectorAll('.heat .h').forEach(h=>h.addEventListener('click',()=>
 }));
 const s=document.querySelector('.search');if(s)s.addEventListener('input',()=>{curQ=s.value.trim().toLowerCase();applyFilter();});
 const modal=document.getElementById('modal');
-// ---- TradingView-style chart (TradingView Lightweight Charts, Apache-2.0)
-let tvChart=null;
-function closeTV(){if(tvChart){tvChart.remove();tvChart=null;}const b=document.querySelector('.mbox');if(b)b.classList.remove('tvbox');}
-function openTV(d,title){
-  if(d.c&&!d.ohlc){const r=d.c;
-    d.ohlc=r.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]}));
-    d.vol=r.map(x=>({time:x[0],value:x[5],color:x[4]>=x[1]?'rgba(8,153,129,.45)':'rgba(242,54,69,.45)'}));
-    const src={};d.ind.forEach(l=>{if(l.v)src[l.id||l.name]=l.v;});
-    d.lines=d.ind.map(l=>{const a=l.v||src[l.of].map(v=>v==null?null:Math.round(v*l.f*100)/100);
-      return {...l,data:a.map((v,i)=>v==null?null:{time:r[i][0],value:v}).filter(Boolean)};});}
+// ---- TradingView-style chart (TradingView Lightweight Charts, Apache-2.0): candles, volume, SMA 200, 52W high,
+//      add levels, RSI 14 pane, timeframes 1h / 4h / 1D / 1W / 1M
+let tvChart=null,rsiChart=null;
+function closeTV(){[tvChart,rsiChart].forEach(c=>{if(c)c.remove();});tvChart=rsiChart=null;
+  const b=document.querySelector('.mbox');if(b)b.classList.remove('tvbox');}
+const TVC={bg:'#131722',grid:'rgba(42,46,57,.6)',bd:'#2a2e39',txt:'#d1d4dc',up:'#089981',dn:'#f23645'};
+function tvOpts(intraday,showTime){return {autoSize:true,
+  layout:{background:{type:'solid',color:TVC.bg},textColor:TVC.txt,fontSize:12,
+    fontFamily:"-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"},
+  grid:{vertLines:{color:TVC.grid},horzLines:{color:TVC.grid}},
+  crosshair:{mode:0,vertLine:{color:'#758696',style:3,labelBackgroundColor:TVC.bd},horzLine:{color:'#758696',style:3,labelBackgroundColor:TVC.bd}},
+  rightPriceScale:{borderColor:TVC.bd,minimumWidth:78},
+  timeScale:{borderColor:TVC.bd,rightOffset:6,barSpacing:7,timeVisible:intraday,secondsVisible:false,visible:showTime}};}
+const dkey=t=>typeof t==='number'?new Date(t*1000).toISOString().slice(0,10):t;
+function bars(rows){return rows.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4],volume:x[5]}));}
+function resample(b,key){const out=[];let cur=null,k0=null;
+  for(const x of b){const k=key(x);if(k!==k0){if(cur)out.push(cur);cur={...x};k0=k;}
+    else{cur.high=Math.max(cur.high,x.high);cur.low=Math.min(cur.low,x.low);cur.close=x.close;cur.volume+=x.volume;}}
+  if(cur)out.push(cur);return out;}
+const weekKey=x=>{const d=new Date(x.time+'T00:00:00Z');return new Date(d-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);};
+const monthKey=x=>x.time.slice(0,7);
+const h4Key=x=>{const d=new Date(x.time*1000);const m=d.getUTCHours()*60+d.getUTCMinutes();return d.toISOString().slice(0,10)+(m<13*60+15?'a':'b');};
+function sma(v,n){const o=[];let s=0;for(let i=0;i<v.length;i++){s+=v[i];if(i>=n)s-=v[i-n];o.push(i>=n-1?s/n:null);}return o;}
+function rollmax(v,n,minp){const o=[];for(let i=0;i<v.length;i++){if(i+1<minp){o.push(null);continue;}
+  let m=-Infinity;for(let j=Math.max(0,i-n+1);j<=i;j++)m=Math.max(m,v[j]);o.push(m);}return o;}
+function rsi(v,n=14){const o=new Array(v.length).fill(null);if(v.length<=n)return o;let g=0,l=0;
+  for(let i=1;i<=n;i++){const d=v[i]-v[i-1];if(d>0)g+=d;else l-=d;}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<v.length;i++){const d=v[i]-v[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;o[i]=l===0?100:100-100/(1+g/l);}return o;}
+function openTV(d,title,tf){
+  tf=tf||'1D';closeTV();
   const box=document.querySelector('.mbox');box.classList.add('tvbox');
   document.getElementById('mtitle').innerHTML='';modal.hidden=false;
   const el=document.getElementById('mchart');el.innerHTML='';
+  const daily=bars(d.d),hourly=bars(d.h||[]);
+  const dhi=rollmax(daily.map(x=>x.high),252,200),hiByDate={};daily.forEach((x,i)=>hiByDate[x.time]=dhi[i]);
+  let b,hi;
+  if(tf==='1D'){b=daily;hi=dhi;}
+  else if(tf==='1W'){b=resample(daily,weekKey);hi=rollmax(b.map(x=>x.high),52,40);}
+  else if(tf==='1M'){b=resample(daily,monthKey);hi=rollmax(b.map(x=>x.high),12,10);}
+  else{b=tf==='4h'?resample(hourly,h4Key):hourly;let last=null;hi=b.map(x=>{const v=hiByDate[dkey(x.time)];if(v!=null)last=v;return last;});}
+  const intraday=tf==='1h'||tf==='4h';
   const bar=document.createElement('div');bar.className='tvbar';
-  bar.innerHTML=`<b>${d.symbol}</b><span class="tvmut">${d.name} · 1D · NSE</span>`+
-    ['3M','6M','1Y','2Y','All'].map(r=>`<button data-r="${r}" ${r==='1Y'?'class="on"':''}>${r}</button>`).join('');
+  bar.innerHTML=`<b>${d.symbol}</b><span class="tvmut">${d.name} · ${tf} · ${d.exch||'NSE'}</span>`+
+    ['1h','4h','1D','1W','1M'].map(r=>`<button data-tf="${r}" ${r===tf?'class="on"':''} ${(r==='1h'||r==='4h')&&!hourly.length?'disabled title="no hourly data"':''}>${r}</button>`).join('');
   const wrap=document.createElement('div');wrap.className='tvwrap';
   const leg=document.createElement('div');leg.className='tvleg';
-  el.append(bar,wrap);wrap.append(leg);
-  tvChart=LightweightCharts.createChart(wrap,{autoSize:true,
-    layout:{background:{type:'solid',color:'#131722'},textColor:'#d1d4dc',fontSize:12,
-      fontFamily:"-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"},
-    grid:{vertLines:{color:'rgba(42,46,57,.6)'},horzLines:{color:'rgba(42,46,57,.6)'}},
-    crosshair:{mode:0,vertLine:{color:'#758696',style:3,labelBackgroundColor:'#2a2e39'},horzLine:{color:'#758696',style:3,labelBackgroundColor:'#2a2e39'}},
-    rightPriceScale:{borderColor:'#2a2e39',scaleMargins:{top:.08,bottom:.22}},
-    timeScale:{borderColor:'#2a2e39',rightOffset:6,barSpacing:6}});
-  const cs=tvChart.addCandlestickSeries({upColor:'#089981',downColor:'#f23645',borderUpColor:'#089981',borderDownColor:'#f23645',wickUpColor:'#089981',wickDownColor:'#f23645'});
-  cs.setData(d.ohlc);
+  const rwrap=document.createElement('div');rwrap.className='tvrsi';
+  const rleg=document.createElement('div');rleg.className='tvleg';
+  el.append(bar,wrap,rwrap);wrap.append(leg);rwrap.append(rleg);
+  bar.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>{if(!x.disabled)openTV(d,title,x.dataset.tf);}));
+  if(!b.length){wrap.innerHTML='<p style="padding:20px">No data for this timeframe.</p>';return;}
+  tvChart=LightweightCharts.createChart(wrap,tvOpts(intraday,false));
+  tvChart.priceScale('right').applyOptions({scaleMargins:{top:.08,bottom:.2}});
+  const cs=tvChart.addCandlestickSeries({upColor:TVC.up,downColor:TVC.dn,borderUpColor:TVC.up,borderDownColor:TVC.dn,wickUpColor:TVC.up,wickDownColor:TVC.dn});
+  cs.setData(b.map(({volume,...x})=>x));
   const vs=tvChart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
-  tvChart.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});
-  vs.setData(d.vol);
-  const lines=d.lines.map(l=>{const s=tvChart.addLineSeries({color:l.color,lineWidth:l.width||1,lineStyle:l.style||0,
-      priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,title:''});s.setData(l.data);return [l,s];});
-  (d.levels||[]).forEach(v=>cs.createPriceLine({price:v.price,color:v.color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title:v.title}));
-  if(d.markers&&d.markers.length)cs.setMarkers(d.markers);
+  tvChart.priceScale('vol').applyOptions({scaleMargins:{top:.84,bottom:0}});
+  vs.setData(b.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?'rgba(8,153,129,.45)':'rgba(242,54,69,.45)'})));
+  const closes=b.map(x=>x.close);
+  const ind=[{name:'SMA 200',color:'#f7a21b',width:2,v:sma(closes,200)},{name:(intraday?'52W High (daily)':tf==='1D'?'52W High':'52W High'),color:'#2962ff',width:1,v:hi}];
+  (d.levels||[]).forEach((L,i)=>ind.push({name:`Add −${Math.round(L*100)}%`,color:['#26c6da','#ab47bc','#ef5350'][i],width:1,style:2,v:hi.map(x=>x==null?null:Math.round(x*(1-L)*100)/100)}));
+  const lines=ind.map(l=>{const s=tvChart.addLineSeries({color:l.color,lineWidth:l.width,lineStyle:l.style||0,priceLineVisible:false,
+      lastValueVisible:true,crosshairMarkerVisible:false});
+    s.setData(l.v.map((v,i)=>v==null?{time:b[i].time}:{time:b[i].time,value:v}));return [l,s];});
+  // your trades as arrows, placed on the bar that contains the trade date
+  const mk=[];(d.markers||[]).forEach(m=>{let j=-1;for(let i=0;i<b.length;i++){if(dkey(b[i].time)<=m.date)j=i;else break;}
+    if(j>=0&&(tf!=='1D'||dkey(b[j].time)===m.date||true))mk.push({time:b[j].time,position:m.buy?'belowBar':'aboveBar',color:m.buy?TVC.up:TVC.dn,
+      shape:m.buy?'arrowUp':'arrowDown',text:`${m.buy?'B':'S'} ${m.qty} @ ${m.price}`});});
+  mk.sort((a,c)=>(a.time>c.time)-(a.time<c.time));if(mk.length)cs.setMarkers(mk);
+  // RSI pane
+  rsiChart=LightweightCharts.createChart(rwrap,tvOpts(intraday,true));
+  const rv=rsi(closes,14);
+  const rs=rsiChart.addLineSeries({color:'#7e57c2',lineWidth:2,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false});
+  rs.setData(rv.map((v,i)=>v==null?{time:b[i].time}:{time:b[i].time,value:Math.round(v*100)/100}));
+  [[70,'#787b86'],[50,'rgba(120,123,134,.5)'],[30,'#787b86']].forEach(([p,c])=>rs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:2,axisLabelVisible:false}));
+  rsiChart.priceScale('right').applyOptions({autoScale:false,scaleMargins:{top:.1,bottom:.1}});
+  rs.applyOptions({autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
+  // keep both panes on the same bars
+  let sync=false;
+  tvChart.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(sync||!r||!rsiChart)return;sync=true;rsiChart.timeScale().setVisibleLogicalRange(r);sync=false;});
+  rsiChart.timeScale().subscribeVisibleLogicalRangeChange(r=>{if(sync||!r||!tvChart)return;sync=true;tvChart.timeScale().setVisibleLogicalRange(r);sync=false;});
   const fmt=x=>x==null?'–':x.toLocaleString('en-IN',{maximumFractionDigits:2});
-  function legend(p){
-    const bar=p&&p.seriesData?p.seriesData.get(cs):null;const k=bar||d.ohlc[d.ohlc.length-1];
-    const i=d.ohlc.findIndex(x=>x.time===k.time);const prev=i>0?d.ohlc[i-1].close:k.open;
-    const ch=(k.close/prev-1)*100,col=ch>=0?'#089981':'#f23645';
+  function legend(i){if(i==null||i<0||i>=b.length)i=b.length-1;const k=b[i],prev=i>0?b[i-1].close:k.open;
+    const ch=(k.close/prev-1)*100,col=ch>=0?TVC.up:TVC.dn;
     let h=`<div><b>${d.symbol}</b> <span class="tvmut">O</span><span style="color:${col}">${fmt(k.open)}</span> <span class="tvmut">H</span><span style="color:${col}">${fmt(k.high)}</span>
       <span class="tvmut">L</span><span style="color:${col}">${fmt(k.low)}</span> <span class="tvmut">C</span><span style="color:${col}">${fmt(k.close)}</span>
-      <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span></div>`;
-    lines.forEach(([l,s])=>{const v=p&&p.seriesData?p.seriesData.get(s):null;const val=v?v.value:(l.data.length?l.data[l.data.length-1].value:null);
-      h+=`<div><span style="color:${l.color}">${l.name}</span> <span style="color:${l.color}">${fmt(val)}</span></div>`;});
-    leg.innerHTML=h;}
-  legend(null);tvChart.subscribeCrosshairMove(p=>legend(p&&p.time?p:null));
-  const n=d.ohlc.length,span={'3M':63,'6M':126,'1Y':252,'2Y':504,'All':n};
-  function setR(r){tvChart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-span[r]),to:n+5});
-    bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));}
-  bar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setR(b.dataset.r)));setR('1Y');
+      <span style="color:${col}">${ch>=0?'+':''}${ch.toFixed(2)}%</span> <span class="tvmut">Vol</span> ${fmt(k.volume)}</div>`;
+    lines.forEach(([l])=>{h+=`<div><span style="color:${l.color}">${l.name}</span> <span style="color:${l.color}">${fmt(l.v[i]==null?null:Math.round(l.v[i]*100)/100)}</span></div>`;});
+    leg.innerHTML=h;
+    const r=rv[i];rleg.innerHTML=`<div><span style="color:#7e57c2">RSI 14</span> <span style="color:${r>=70?TVC.dn:r<=30?TVC.up:'#7e57c2'}">${r==null?'–':r.toFixed(2)}</span>`+
+      `<span class="tvmut"> ${r>=70?'overbought':r<=30?'oversold':''}</span></div>`;}
+  const idxOf=t=>b.findIndex(x=>x.time===t);
+  legend(null);
+  tvChart.subscribeCrosshairMove(p=>legend(p&&p.time!=null?idxOf(p.time):null));
+  rsiChart.subscribeCrosshairMove(p=>legend(p&&p.time!=null?idxOf(p.time):null));
+  const show={'1h':180,'4h':120,'1D':252,'1W':156,'1M':60}[tf];const n=b.length;
+  tvChart.timeScale().setVisibleLogicalRange({from:Math.max(-2,n-show),to:n+5});
 }
 function openChart(id,title){
   if(FIGS[id]&&FIGS[id].tv)return openTV(FIGS[id],title);

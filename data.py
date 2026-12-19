@@ -71,3 +71,32 @@ def get_fundamentals(tickers: list[str], refresh: bool = False) -> pd.DataFrame:
         key.write_text(json.dumps(cached))
     return pd.DataFrame({t: cached[t] for t in tickers}).T
 
+
+
+def get_hourly(tickers: list[str], period: str = "6mo", refresh: bool = False) -> dict[str, pd.DataFrame]:
+    """60-minute OHLCV (Yahoo keeps ~2 years of hourly bars). Cached for the current day."""
+    tickers = sorted(set(tickers))
+    if not tickers:
+        return {}
+    digest = hashlib.md5(",".join(tickers).encode()).hexdigest()[:10]
+    key = CACHE / f"hourly_{_today()}_{period}_{digest}.pkl"
+    if key.exists() and not refresh:
+        return pickle.loads(key.read_bytes())
+    out = {}
+    try:
+        raw = yf.download(tickers, period=period, interval="60m", group_by="ticker", auto_adjust=True,
+                          progress=False, threads=True)
+    except Exception:
+        return out
+    for t in tickers:
+        try:
+            df = raw[t] if len(tickers) > 1 else raw
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(-1)
+            df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+            if len(df):
+                out[t] = df
+        except (KeyError, ValueError):
+            continue
+    key.write_bytes(pickle.dumps(out))
+    return out

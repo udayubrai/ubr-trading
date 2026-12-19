@@ -106,10 +106,27 @@ def plan(P, S, p: A.AParams, unit: float, trades: pd.DataFrame):
     pos = positions(trades)
     held = pos[pos.Qty > 0] if len(pos) else pos
     watch = list(rank[rank <= p.watch].sort_values().index)
-    F = fundamentals_ok(set(watch) | set(held.index))
+    picks = [t for t in A.MY.Ticker if t in c.columns and c[t].notna().any()]
+    missing = [t for t in A.MY.Ticker if t not in picks]
+    F = fundamentals_ok(set(watch) | set(held.index) | set(picks))
     review_in = next_rebalance(c.index, p.reselect)
     rows = []
-    for t in dict.fromkeys(watch + list(held.index)):
+
+    def why_not(t, px, fok):
+        if t in A.SME:
+            return "SME board: trades only in fixed lots (often ₹1 lakh+ per lot), so it can't be bought in small units; not scored"
+        if px > p.max_price:
+            return f"share price ₹{px:,.0f} is above your ₹{p.max_price:,.0f} limit"
+        if not np.isfinite(S["cagr3"][t].iloc[i]):
+            return f"only {c[t].notna().sum() / 21:.0f} months of price history; needs 3 years to score"
+        if not S["turnover"][t].iloc[i] >= A.MIN_TURNOVER_CR:
+            return f"trades only ₹{S['turnover'][t].iloc[i]:.1f} cr a day (needs ≥ ₹{A.MIN_TURNOVER_CR:.0f} cr)"
+        if not fok:
+            return f"fundamentals: {F.FundNote.get(t, '')}"
+        rk = rank.get(t, np.nan)
+        return (f"rank {rk:.0f} of {int(rank.count())}: needs the top {p.watch}. Not a buy yet; it becomes one if it climbs in"
+                if np.isfinite(rk) else "not ranked today")
+    for t in dict.fromkeys(watch + list(held.index) + picks):
         px, x = c[t].iloc[i], dd[t]
         if not np.isfinite(px):
             continue
@@ -129,6 +146,8 @@ def plan(P, S, p: A.AParams, unit: float, trades: pd.DataFrame):
                 why = "starter" + (f" + {sum(p.units[:reached])} dip unit(s): {-x * 100:.0f}% below its 52-week high" if reached else "")
             elif on_watch:
                 action, why = "SKIP", f"fundamentals: {F.FundNote.get(t, '')}"
+            else:
+                action, why = "WATCH", why_not(t, px, fok)
         else:
             weak = not (np.isfinite(rank.get(t, np.nan)) and rank[t] <= 2 * p.watch)
             broken = weak and np.isfinite(sma[t]) and px < sma[t]
@@ -160,10 +179,11 @@ def plan(P, S, p: A.AParams, unit: float, trades: pd.DataFrame):
                          Invested=round(h.Invested, 2) if h is not None else 0.0,
                          Value=round(h.Qty * px, 2) if h is not None else 0.0,
                          ROE=F.ROE.get(t, np.nan) if "ROE" in F else np.nan, PE=F.PE.get(t, np.nan) if "PE" in F else np.nan,
-                         FundOK=fok))
+                         FundOK=fok, RSI=round(S['rsi'][t].iloc[i], 1), MyPick=t in set(A.MY.Ticker)))
     T = pd.DataFrame(rows)
     T["PnL"] = (T.Value - T.Invested).where(T.HeldQty > 0)
     T["PnLPct"] = (T.PnL / T.Invested * 100).where(T.HeldQty > 0).round(1)
+    T.attrs['missing'] = missing
     return day, T, review_in, pos
 
 
@@ -197,30 +217,26 @@ def backtests(P, nifty, S, p: A.AParams):
 
 
 # --------------------------------------------------------------------------------------- HTML
-def stock_chart(P, S, t, trades, p: A.AParams = P_DEFAULT):
-    """TradingView-style candlestick chart with the indicators this system uses:
-    200-day SMA (sell rule), 52-week high (dip base), the three add levels, volume, and your buys/sells."""
-    n = 504
-    o, h, l, c, v = (P[k][t].tail(n) for k in ("open", "high", "low", "close", "volume"))
+def stock_chart(P, S, t, trades, p: A.AParams = P_DEFAULT, hourly=None):
+    """Data for the TradingView-style chart. The page computes SMA 200, 52-week high, add levels and RSI 14 itself
+    for whichever timeframe you pick (1h, 4h from hourly bars; 1D, 1W, 1M from daily bars)."""
+    o, h, l, c, v = (P[k][t].tail(1260) for k in ("open", "high", "low", "close", "volume"))
     ok = c.notna() & o.notna() & h.notna() & l.notna()
-    o, h, l, c, v = o[ok], h[ok], l[ok], c[ok], v[ok].fillna(0)
-    ts = [d.strftime("%Y-%m-%d") for d in c.index]
-    r2 = lambda x: round(float(x), 2) if np.isfinite(x) else None
-    arr = lambda ser: [r2(x) for x in ser.reindex(c.index)]
-    ind = [dict(name="SMA 200", color="#f7a21b", width=2, v=arr(S["sma200"][t])),
-           dict(name="52W High", id="hi", color="#2962ff", width=1, v=arr(S["hi252"][t]))]
-    for L, col in zip(p.levels, ["#26c6da", "#ab47bc", "#ef5350"]):
-        ind.append(dict(name=f"Add −{L * 100:.0f}%", color=col, width=1, style=2, of="hi", f=round(1 - L, 4)))
-    mk = []
-    for _, r in trades[trades.Ticker == t].sort_values("Date").iterrows():
-        d = r.Date.strftime("%Y-%m-%d")
-        if not ts or d < ts[0]:
-            continue
-        buy = r.Action.upper() == "BUY"
-        mk.append(dict(time=d, position="belowBar" if buy else "aboveBar", color="#089981" if buy else "#f23645",
-                       shape="arrowUp" if buy else "arrowDown", text=f"{'B' if buy else 'S'} {int(r.Qty)} @ {r.Price:,.0f}"))
-    rows = [[d, r2(a), r2(b), r2(x), r2(y), int(z)] for d, a, b, x, y, z in zip(ts, o, h, l, c, v)]
-    return dict(tv=1, symbol=t.replace(".NS", ""), name=NAME_OF.get(t, t), c=rows, ind=ind, markers=mk)
+    r2 = lambda x: round(float(x), 2)
+    d = [[i.strftime("%Y-%m-%d"), r2(a), r2(b), r2(x), r2(y), int(z) if np.isfinite(z) else 0]
+         for i, a, b, x, y, z in zip(c.index[ok], o[ok], h[ok], l[ok], c[ok], v[ok])]
+    hr = []
+    if hourly is not None and t in hourly:
+        H = hourly[t]
+        for ts, r in H.iterrows():
+            ts = pd.Timestamp(ts)
+            ts = ts.tz_convert("Asia/Kolkata") if ts.tzinfo else ts
+            epoch = int((ts.replace(tzinfo=None) - pd.Timestamp("1970-01-01")).total_seconds())   # IST wall time, shown as-is
+            hr.append([epoch, r2(r.Open), r2(r.High), r2(r.Low), r2(r.Close), int(r.Volume) if np.isfinite(r.Volume) else 0])
+    mk = [dict(date=r.Date.strftime("%Y-%m-%d"), buy=r.Action.upper() == "BUY", qty=int(r.Qty), price=f"{r.Price:,.0f}")
+          for _, r in trades[trades.Ticker == t].sort_values("Date").iterrows()]
+    return dict(tv=2, symbol=t.split(".")[0], name=NAME_OF.get(t, t), exch="BSE" if t.endswith(".BO") else "NSE",
+                d=d, h=hr, levels=list(p.levels), markers=mk)
 
 
 def growth_chart(hist):
@@ -240,6 +256,8 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
     def kpi(lab, v, sub, col):
         return f'<div class="kpi" style="--kc:{col}"><span>{lab}</span><b>{v}</b><small>{sub}</small></div>'
     figs = {}
+    from data import get_hourly
+    HR = get_hourly(list(T.Ticker))
     buys = T[T.Action.isin(["BUY", "ADD"])]
     sells = T[T.Action.str.contains("SELL")]
     mine = T[T.HeldQty > 0]
@@ -257,7 +275,7 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
     for n, r in buys.sort_values(["Action", "Rank"]).reset_index(drop=True).iterrows():
         fid = f"c_{slug(r.Ticker)}"
         if fid not in figs:
-            figs[fid] = stock_chart(P, S, r.Ticker, trades, p)
+            figs[fid] = stock_chart(P, S, r.Ticker, trades, p, HR)
         qty_txt = f"Qty <b>{r.Qty}</b> · ₹{r.Qty * r.Limit:,.0f}" if r.Qty else "Qty <b>1?</b>"
         cards.append(f"""<div class="card" style="--sc:{sc(r.Sector)}" data-sector="{slug(r.Sector)}" data-search="{esc(r.Ticker + ' ' + r.Sector).lower()}">
 <div class="top"></div><div class="body"><div class="row1"><div class="tick" title="{esc(r.Name)}">{esc(r.Ticker.replace('.NS', ''))} <small class="muted" style="font-size:11px">{esc(r.Cap)}</small></div>
@@ -272,7 +290,7 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
     def chart_btn(t):
         fid = f"c_{slug(t)}"
         if fid not in figs:
-            figs[fid] = stock_chart(P, S, t, trades, p)
+            figs[fid] = stock_chart(P, S, t, trades, p, HR)
         return f'<button class="btn" data-chart="{fid}" data-title="{esc(t)}">📈</button>'
     T = T.assign(Chart=T.Ticker.map(chart_btn))
     mine = T[T.HeldQty > 0]
@@ -281,7 +299,12 @@ def build_html(day, T, review_in, pos, BT, runs, R, P, S, trades, p, unit) -> st
     hold_html = (table(mine[hcols].round(2), hcols, sector_col="Sector", pill_col="Action", signed=("PnL", "PnLPct", "FromHigh"), raw=("Chart",))
                  if len(mine) else '<div class="banner">No holdings recorded yet. After you buy, run <code>.\\trade buy TICKER QTY PRICE</code>.</div>')
     wl = T[T.Rank <= p.watch].sort_values("Rank")
-    wcols = ["Chart", "Ticker", "Name", "Cap", "Sector", "Rank", "Action", "Close", "CAGR3y", "Ret1y", "FromHigh", "AboveSMA200", "Add1", "Add2", "Add3", "ROE", "PE", "HeldQty"]
+    wcols = ["Chart", "Ticker", "Name", "Cap", "Sector", "Rank", "Action", "Close", "CAGR3y", "Ret1y", "FromHigh", "AboveSMA200", "RSI", "Add1", "Add2", "Add3", "ROE", "PE", "HeldQty"]
+    pk = T[T.MyPick]
+    pcols = ["Chart", "Ticker", "Name", "Cap", "Sector", "Action", "Why", "Close", "RSI", "CAGR3y", "Ret1y", "FromHigh", "AboveSMA200", "Add1", "Add2", "Add3", "ROE", "PE", "Rank"]
+    miss = "".join(f"<li><b>{esc(t)}</b>: Yahoo Finance has no usable price history for it (very new listing or SME board), so it cannot be analysed or charted here.</li>" for t in T.attrs.get("missing", []))
+    picks_html = (table(pk[pcols].round(1), pcols, sector_col="Sector", pill_col="Action", signed=("CAGR3y", "Ret1y", "FromHigh", "AboveSMA200"), nd=1, raw=("Chart",)) if len(pk) else "")
+    picks_html += f'<ul class="muted">{miss}</ul>' if miss else ""
     # backtest pieces
     L1, O1, m1 = runs["Last 12 months"]
     figs["g1"] = growth_chart(m1["hist"])
@@ -301,6 +324,8 @@ One unit = ₹{unit:,.0f}. No stop-losses: dips are when you add, and stocks are
 <section data-sector-section><h2>🟢 Buy / add at tomorrow's open</h2>
 {'<div class="grid">' + ''.join(cards) + '</div>' if cards else '<div class="banner">Nothing to buy today. Wait for dips.</div>'}</section>
 <section><h2>🔴 Sell</h2>{table(sells[["Ticker", "Sector", "Action", "Why", "HeldQty", "PnL", "PnLPct"]].round(2), ["Ticker", "Sector", "Action", "Why", "HeldQty", "PnL", "PnLPct"], sector_col="Sector", pill_col="Action", signed=("PnL", "PnLPct")) if len(sells) else '<div class="banner">Nothing to sell.</div>'}</section>
+<section><h2>🔎 Your stocks <small>from my_stocks.csv: add or remove symbols there</small></h2>
+<p class="muted">Checked with the same rules. BUY/ADD only when the rules say so; WATCH explains what is missing.</p>{picks_html}</section>
 <section><h2>📌 Your portfolio <small>realised so far ₹{realised:+,.0f}</small></h2>{hold_html}</section>
 {chips([(s, int(n)) for s, n in wl.Sector.value_counts().items()], "Search ticker or sector…")}
 <section data-sector-section><h2>⭐ Watchlist: the {p.watch} best long-run compounders today <small>refreshed every quarter · add levels in ₹</small></h2>

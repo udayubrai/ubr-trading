@@ -27,12 +27,14 @@ import pandas as pd
 
 from data import get_prices
 from momentum import ANCHOR, buy_cost, is_rebalance, sell_cost
-from universe import BENCHMARK, wide
+from universe import BENCHMARK, my_stocks, wide
 
 UNIVERSE = wide()
 SECTOR_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Sector))
 CAP_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Cap))
 NAME_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Name))
+MY = my_stocks()
+SME = set(MY.Ticker[MY.SME])
 MAX_PRICE = 5000.0                 # never buy a stock whose single share costs more than this
 
 MIN_TURNOVER_CR = 5.0
@@ -66,6 +68,14 @@ class AParams:
         return f"{self.mode} · watch {self.watch} · sell {self.sell}" + ("" if self.starter else " · no starter")
 
 
+def rsi(c: pd.DataFrame, n: int = 14) -> pd.DataFrame:
+    """Wilder RSI on daily closes (shown on the report and charts; not a buy rule)."""
+    d = c.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
 def compounder(P: dict, max_price: float = MAX_PRICE) -> dict:
     c = P["close"]
     r = c.pct_change(fill_method=None)
@@ -79,9 +89,12 @@ def compounder(P: dict, max_price: float = MAX_PRICE) -> dict:
     score = (z(cagr3) + z(r12 / vol) + z(consist)) / 3
     turnover = (c * P["volume"]).rolling(20).mean() / 1e7
     score = score.where((turnover >= MIN_TURNOVER_CR) & (c <= max_price))
+    sme = [t for t in SME if t in score.columns]
+    if sme:
+        score[sme] = np.nan                # SME stocks trade in fixed lots: not buyable in small units
     hi252 = P["high"].rolling(252, min_periods=200).max()
     sma200 = c.rolling(200, min_periods=200).mean()
-    return dict(score=score, rank=score.rank(axis=1, ascending=False), cagr3=cagr3, r12=r12, vol=vol,
+    return dict(score=score, rank=score.rank(axis=1, ascending=False), rsi=rsi(c), cagr3=cagr3, r12=r12, vol=vol,
                 consist=consist, hi252=hi252, sma200=sma200, dd=c / hi252 - 1, turnover=turnover)
 
 
