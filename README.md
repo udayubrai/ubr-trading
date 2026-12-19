@@ -1,4 +1,51 @@
-# UBR Trading Desk: Momentum Rotation (NSE, delivery only)
+# UBR Trading Desk (NSE, delivery only)
+
+Two systems. **Start with the Quality Accumulator** (small buys, long holding, add on dips).
+The Momentum Rotation further down is for a lump sum.
+
+---
+
+# 1. Quality Accumulator (main system)
+
+Own the best long-run compounders in small pieces (one "unit" = a fixed rupee amount, e.g. ₹5,000, so a ₹150 share
+and a ₹12,000 share get the same money). Add more when they fall. Sell only when the long-run story breaks.
+
+## Rules
+| # | Rule |
+|---|---|
+| 1 | **Watchlist** = top 20 by compounder score: 3-year CAGR + 12-month return ÷ volatility + consistency (how often the 1-year return stayed positive). ≥ ₹5 cr daily turnover. Refreshed every quarter (63 trading days) |
+| 2 | Live check: skip stocks with ROE < 10%, debt/equity > 1.5 (non-banks) or earnings down > 25% |
+| 3 | **Buy 1 unit** when a stock joins the watchlist |
+| 4 | **Add on dips:** 1 unit at −10%, 1 at −20%, **2 at −30%** below the 52-week high; re-arms after it recovers to within 5% of the high |
+| 5 | **No stop-loss.** Sell everything only at a quarterly review, if the stock fell out of the top 40 **and** is below its 200-day average |
+| 6 | Signals at the close, limit order at the next open (close + 1%) |
+
+## Backtest (to 18 Dec 2026, ₹5,000 units, full charges). XIRR = yearly return on money as it went in
+| Period | Profit on money put in | XIRR | Same rupees, same days into NIFTY (XIRR) |
+|---|---|---|---|
+| Since Jan 2020 | +57.8% | **27.5%** | 11.2% |
+| Last 5 years | +36.7% | **20.3%** | 8.3% |
+| Last 3 years | +13.4% | **11.5%** | 5.5% |
+| Last 12 months | +7.1% (₹38.5k on ₹5.4 lakh) | **13.2%** | 9.4% |
+
+24 rolling 1-year windows since 2020: average +21% (NIFTY +11%), positive in 88%, beat NIFTY in 75%, worst −7.8%.
+Good years were +30–58%; 2024–26 were weak for the whole market. Buying a fixed 1 share instead of fixed rupees
+did much worse (since 2020: 14.6% vs 27.9% a year) because a few very expensive shares dominate.
+**Stock list is today's (survivorship bias): treat these as upper bounds.**
+
+Aggressive option: `--watch 10` (10 strongest stocks): higher average (+23% per 1-year window) but bigger swings
+and a weak last 3 years.
+
+## Routine
+1. After 15:30 double-click **`1 - Quality Accumulator (daily).bat`** (set `--unit` inside it).
+2. Place the BUY / ADD orders as limit orders for the next open. Skip if it opens above the limit.
+3. Record fills: `python invest.py buy WELCORP 4 2350` / `python invest.py sell HINDCOPPER 45 382`
+   (kept in `my_trades.csv`, never committed). The report then shows your P&L and the next add prices.
+4. On the first run you get ~18 starter buys. You can spread them over a few weeks.
+
+---
+
+# 2. Momentum Rotation (lump sum)
 
 A simple, rules-based portfolio for holding periods of weeks to months. No intraday, no tips, few indicators.
 
@@ -29,7 +76,7 @@ grid (10/15/20 stocks × weekly/fortnightly/monthly × regime rule), not the sin
 in the last year, 15–20 made money in every variant tested.
 
 ## Daily routine (5 minutes after 15:30)
-1. Double-click **`1 - Daily Report.bat`** (set your capital inside it). The dashboard says whether today is a rebalance day.
+1. Double-click **`2 - Momentum Rotation lump sum (daily).bat`** (set your capital inside it). The dashboard says whether today is a rebalance day.
 2. **Not a rebalance day:** nothing to do.
 3. **Rebalance day:** at tomorrow's 09:15 open, first sell the rows marked SELL (market order), then place the BUY
    limit orders (limit = today's close + 1%; skip any stock that opens above it). Orders are also in `reports/orders_<date>.csv`.
@@ -41,12 +88,13 @@ in the last year, 15–20 made money in every variant tested.
    (or edit `holdings.csv`: Ticker, Qty, BuyDate, BuyPrice). Sales go to `journal.csv` with charges and net P&L.
 5. **First time:** with an empty `holdings.csv` the report lists a full 15-stock starting portfolio.
 
-Monthly, run **`2 - Backtest and Paper Trade.bat`**: backtest since 2018, the robustness tables, and a complete
+Monthly, run **`3 - Momentum Rotation backtest.bat`**: backtest since 2018, the robustness tables, and a complete
 12-month paper-trade ledger with balance sheet.
 
 ## Files
 | File | What |
 |---|---|
+| `accumulate.py`, `invest.py` | Quality Accumulator: rules + backtester, daily report + trade log |
 | `momentum.py` | signals, rules and the portfolio backtester (costs: STT, stamp, exchange, SEBI, GST, DP ₹15.93, 5 bps slippage) |
 | `daily.py` | daily dashboard and orders |
 | `backtest.py` | backtest, robustness checks, 12-month paper trade |

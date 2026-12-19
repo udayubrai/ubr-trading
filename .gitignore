@@ -2,6 +2,7 @@
 positions.csv
 journal.csv
 holdings.csv
+my_trades.csv
 portfolio_summary.json
 strategy_summary.json
 *.xlsx
