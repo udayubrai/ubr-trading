@@ -115,6 +115,8 @@ def plan(P, S, p: A.AParams, unit: float, trades: pd.DataFrame):
     def why_not(t, px, fok):
         if t in A.SME:
             return "SME board: trades only in fixed lots (often ₹1 lakh+ per lot), so it can't be bought in small units; not scored"
+        if p.skip_n200 and t in A.N200:
+            return "NIFTY 200 stock: your rule is mid & small caps only"
         if px > p.max_price:
             return f"share price ₹{px:,.0f} is above your ₹{p.max_price:,.0f} limit"
         if not np.isfinite(S["cagr3"][t].iloc[i]):
@@ -365,20 +367,21 @@ def main():
     ap.add_argument("--unit", type=float, default=5000, help="rupees per buy unit")
     ap.add_argument("--watch", type=int, default=P_DEFAULT.watch)
     ap.add_argument("--max-price", type=float, default=A.MAX_PRICE, help="skip stocks whose share price is above this")
+    ap.add_argument("--include-n200", action="store_true", help="also rank NIFTY 200 stocks (default: mid & small caps only)")
     ap.add_argument("--no-open", action="store_true")
     a = ap.parse_args()
     if a.cmd:
         if a.ticker is None or a.qty is None or a.price is None:
             raise SystemExit("usage: python invest.py buy|sell TICKER QTY PRICE [--date YYYY-MM-DD]")
         return record(a.cmd, a.ticker, a.qty, a.price, a.date)
-    p = A.AParams(watch=a.watch, rupees=a.unit, max_price=a.max_price)
+    p = A.AParams(watch=a.watch, rupees=a.unit, max_price=a.max_price, skip_n200=not a.include_n200)
     print("[1/3] Prices…")
     P, nifty = A.load()
     now = datetime.now(IST)
     if now.weekday() < 5 and time(9, 15) <= now.time() < time(15, 31) and P["close"].index[-1].date() == now.date():
         P = {k: v.iloc[:-1] for k, v in P.items()}          # use completed candles only
         nifty = nifty.iloc[:-1]
-    S = A.compounder(P, p.max_price)
+    S = A.compounder(P, p.max_price, p.skip_n200)
     trades = read_trades()
     print("[2/3] Today's plan…")
     day, T, review_in, pos = plan(P, S, p, a.unit, trades)

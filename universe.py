@@ -118,3 +118,11 @@ def my_stocks() -> "pd.DataFrame":
     m["Name"] = [n or t for n, t in zip(m.Name, m.Ticker)]
     m["SME"] = m.SME.str.lower().eq("yes")
     return m[["Ticker", "Name", "Sector", "Cap", "SME"]]
+
+
+def nifty200() -> set:
+    """Yahoo tickers of the NIFTY 200 (100 large + top 100 mid caps), from nifty200.csv (NSE's index list)."""
+    import pandas as pd
+    from pathlib import Path
+    f = Path(__file__).parent / "nifty200.csv"
+    return set(pd.read_csv(f).Symbol.astype(str) + ".NS") if f.exists() else set()

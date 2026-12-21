@@ -27,7 +27,7 @@ import pandas as pd
 
 from data import get_prices
 from momentum import ANCHOR, buy_cost, is_rebalance, sell_cost
-from universe import BENCHMARK, my_stocks, wide
+from universe import BENCHMARK, my_stocks, nifty200, wide
 
 UNIVERSE = wide()
 SECTOR_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Sector))
@@ -36,6 +36,8 @@ NAME_OF = dict(zip(UNIVERSE.Ticker, UNIVERSE.Name))
 MY = my_stocks()
 SME = set(MY.Ticker[MY.SME])
 MAX_PRICE = 5000.0                 # never buy a stock whose single share costs more than this
+N200 = nifty200()
+SKIP_N200 = True                   # rule: mid & small caps only, never a NIFTY 200 stock
 
 MIN_TURNOVER_CR = 5.0
 
@@ -61,6 +63,7 @@ class AParams:
     starter: bool = True
     sell: str = "break"               # "break" | "never"
     max_price: float = MAX_PRICE      # skip any stock whose share price is above this
+    skip_n200: bool = SKIP_N200       # leave NIFTY 200 stocks out of the ranking
     mode: str = "ladder"              # "ladder" | "monthly" (buy one unit of every watchlist stock each month)
     reselect: int = 63
 
@@ -76,7 +79,7 @@ def rsi(c: pd.DataFrame, n: int = 14) -> pd.DataFrame:
     return 100 - 100 / (1 + up / dn)
 
 
-def compounder(P: dict, max_price: float = MAX_PRICE) -> dict:
+def compounder(P: dict, max_price: float = MAX_PRICE, skip_n200: bool = SKIP_N200) -> dict:
     c = P["close"]
     r = c.pct_change(fill_method=None)
     vol = r.rolling(252, min_periods=200).std() * np.sqrt(252)
@@ -86,7 +89,9 @@ def compounder(P: dict, max_price: float = MAX_PRICE) -> dict:
 
     def z(x):
         return x.sub(x.mean(axis=1), axis=0).div(x.std(axis=1), axis=0)
-    score = (z(cagr3) + z(r12 / vol) + z(consist)) / 3
+    keep = (lambda x: x.drop(columns=[t for t in c.columns if t in N200]).reindex(columns=c.columns)) if skip_n200 else (lambda x: x)
+    # with skip_n200, mid & small caps are only compared with each other
+    score = (z(keep(cagr3)) + z(keep(r12 / vol)) + z(keep(consist))) / 3
     turnover = (c * P["volume"]).rolling(20).mean() / 1e7
     score = score.where((turnover >= MIN_TURNOVER_CR) & (c <= max_price))
     sme = [t for t in SME if t in score.columns]

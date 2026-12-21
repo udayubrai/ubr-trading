@@ -25,13 +25,26 @@ and a ₹12,000 share get the same money). Add more when they fall. Sell only wh
 ## Rules
 | # | Rule |
 |---|---|
-| 0 | **Universe:** NIFTY 500 = 100 large + 150 mid + 250 small caps (`nifty500.csv`, NSE's list). **No stock priced above ₹5,000 a share** (`--max-price`) |
+| 0 | **Universe: mid & small caps only.** NIFTY 500 minus the NIFTY 200 (`nifty200.csv`) = 50 mid + 250 small caps, plus `my_stocks.csv`. `--include-n200` puts the big names back. **No stock priced above ₹5,000 a share** (`--max-price`) |
 | 1 | **Watchlist** = top 20 by compounder score: 3-year CAGR + 12-month return ÷ volatility + consistency (how often the 1-year return stayed positive). ≥ ₹5 cr daily turnover. Refreshed every quarter (63 trading days) |
 | 2 | Live check: skip stocks with ROE < 10%, debt/equity > 1.5 (non-banks) or earnings down > 25% |
 | 3 | **Buy 1 unit** when a stock joins the watchlist |
 | 4 | **Add on dips:** 1 unit at −10%, 1 at −20%, **2 at −30%** below the 52-week high; re-arms after it recovers to within 5% of the high |
 | 5 | **No stop-loss.** Sell everything only at a quarterly review, if the stock fell out of the top 40 **and** is below its 200-day average |
 | 6 | Signals at the close, limit order at the next open (close + 1%) |
+
+### Mid & small caps only (NIFTY 200 left out), backtest to 21 Dec 2026
+| Period | XIRR % | NIFTY XIRR % | with NIFTY 200 included |
+|---|---|---|---|
+| Since Jan 2020 | 32.9 | 10.6 | 35.3 |
+| Last 5 years | 33.2 | 7.8 | 30.6 |
+| Last 3 years | 20.4 | 5.0 | 19.6 |
+| Last 12 months | 39.9 | 7.8 | 45.8 |
+Rolling 1-year windows: positive 88%, beat NIFTY 88%, worst −2.1%, median +32%.
+
+**Check your watchlists:** `evaluate_lists.py` (or **✓ Check rules** in UBR Desk) scores every stock in your UBR Desk
+lists. Its report (`reports/lists_<date>.html`) has a filter panel (min/max on Close, Rank, CAGR3y, Ret1y, FromHigh,
+AboveSMA200, RSI, Turnover, ROE, PE, Add1-3, verdict chips, search, quick presets) and every column header sorts.
 
 ## Backtest (to 18 Dec 2026, ₹5,000 units, full charges). XIRR = yearly return on money as it went in
 | Period | Profit on money put in | XIRR | Same rupees, same days into NIFTY (XIRR) |
