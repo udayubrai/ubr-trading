@@ -77,6 +77,28 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
 .pill{padding:1px 7px;border-radius:10px;font-size:11px}.pill.up{background:rgba(8,153,129,.15)}.pill.dn{background:rgba(242,54,69,.15)}
 .empty{padding:30px;color:var(--mut);text-align:center}
 .hidden{display:none!important}
+
+#homeView{position:absolute;inset:0;overflow:auto;padding:18px 22px 40px}
+.hh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:4px}.hh h1{font-size:22px;margin:0;color:#fff}
+.mk{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.hsec{margin:22px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:flex;gap:10px;align-items:center}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.route div{background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--mut)}
+.route b{display:block;color:var(--txt);font-size:13px;margin-bottom:3px}.route i{font-style:normal;color:var(--blue);font-weight:700;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;border-top:3px solid var(--cc,#2962ff)}
+.card h3{margin:0;font-size:15px;color:#fff}.card p{margin:0;color:var(--mut);font-size:12px;line-height:1.45;flex:1}
+.card .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn2{background:var(--blue);color:#fff;border-radius:6px;padding:6px 11px;font-size:12px;text-decoration:none;display:inline-block}
+.btn2.g{background:transparent;border:1px solid var(--bd);color:var(--txt)}.btn2:hover{filter:brightness(1.15)}
+.btn2[disabled]{opacity:.5;pointer-events:none}
+.card select{background:var(--panel2);color:var(--txt);border:1px solid var(--bd);border-radius:6px;padding:5px;font-size:12px;max-width:150px}
+.st{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--hov)}.st.running{background:#f7a21b33;color:#f7a21b}
+.st.done{background:#08998133;color:#089981}.st.failed{background:#f2364533;color:#f23645}
+.wls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.wl{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;cursor:pointer}.wl:hover{border-color:var(--blue)}
+.wl .f{font-size:11px;color:var(--mut)}.wl .n{font-size:15px;color:#fff;font-weight:600;margin:2px 0 6px}
+.wl .m{display:flex;gap:10px;font-size:12px;color:var(--mut)}.wl .m b{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -89,6 +111,7 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
     <div class="sep"></div>
     <button id="indBtn" class="tb">ƒx Indicators</button>
     <div class="sep"></div>
+    <button id="viewHome" class="tb">🏠 Home</button>
     <button id="viewChart" class="tb on">📈 Chart</button>
     <button id="viewTable" class="tb">📋 Tracker table</button>
     <button id="refresh" class="tb" title="Reload prices">⟳</button>
@@ -98,6 +121,7 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
   <main id="center">
     <div id="panes"></div>
     <div id="tableView" class="hidden"></div>
+    <div id="homeView" class="hidden"></div>
   </main>
   <aside id="side">
     <div class="sh">
@@ -189,7 +213,7 @@ async function getBars(t,f){const k=t+'|'+f;if(!BARS[k]){status('loading '+short
 const line=(c,v,b,o)=>{const s=c.addLineSeries({lineWidth:1,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,...o});
   s.setData(v.map((x,i)=>x==null?{time:b[i].time}:{time:b[i].time,value:+x.toFixed(4)}));return s;};
 let drawTok=0;
-async function drawChart(){
+async function drawChart(){if(view!=='chart')return;
   if(view!=='chart'||!sym)return;const tok=++drawTok;
   let b;try{b=await getBars(sym,tf);}catch(e){destroy();$('#panes').innerHTML=`<div class="empty">Could not load ${short(sym)} (${tf}): ${e.message}</div>`;return;}
   if(tok!==drawTok)return;
@@ -270,7 +294,7 @@ function renderTree(){const t=$('#tree');t.innerHTML='';
       r.append(a2);r.onclick=()=>{ST.active=[fi,li];changed();$('#tree').classList.add('hidden');};t.append(r);});});}
 function btn(t,title,fn){const b=el('button','',t);b.title=title;b.onclick=fn;return b;}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function changed(){save();renderSide();loadQuotes();if(view==='table')renderTable();}
+function changed(){save();renderSide();loadQuotes();if(view==='table')renderTable();if(view==='home')renderHome();}
 function renderSide(){const [f,l]=ST.active;const L=curList();$('#listBtn').textContent=`${ST.folders[f].name} › ${L.name} ▾`;renderTree();
   $('#per').innerHTML='';PERIODS.forEach(([k,n])=>{const b=el('button',period===k?'on':'',n);b.onclick=()=>{period=k;ST.prefs.period=k;save();renderSide();};$('#per').append(b);});
   $('#chgHead').textContent=`Chg% ${PERIODS.find(p=>p[0]===period)[1]}`;
@@ -304,7 +328,7 @@ async function addSym(t){const L=curList();if(L.items.some(x=>x.t===t)){select(t
   if(!Q[t])Object.assign(Q,await api('/api/quotes?t='+encodeURIComponent(t)));
   L.items.push({t,added:TODAY,price:Q[t]?.last??null});save();select(t);}
 function select(t){sym=t;ST.prefs.sym=t;save();$('#symTxt').textContent=short(t);$('#symName').textContent=(Q[t]?.n||'').slice(0,34);renderSide();
-  if(!Q[t])loadQuotes();if(view==='table'){view='chart';applyView();}drawChart();}
+  if(!Q[t])loadQuotes();if(view!=='chart'){view='chart';applyView();}else drawChart();}
 
 // ============================================================================ search boxes
 function suggest(inp,box,pick){let tm=null,sel=0,res=[];
@@ -366,10 +390,11 @@ function renderTable(){const L=curList(),t=$('#tableView');const rows=L.items.ma
   t.querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>select(r.dataset.t));
   t.querySelectorAll('[data-spark]').forEach(cv=>{const c=(Q[cv.dataset.spark]||{}).closes||[];if(c.length<2)return;const g=cv.getContext('2d'),mn=Math.min(...c),mx=Math.max(...c);
     g.strokeStyle=c[c.length-1]>=c[0]?'#089981':'#f23645';g.lineWidth=1.5;g.beginPath();c.forEach((v,i)=>{const x=i/(c.length-1)*108+1,y=24-(mx===mn?12:(v-mn)/(mx-mn)*22);i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});}
-function applyView(){$('#viewChart').classList.toggle('on',view==='chart');$('#viewTable').classList.toggle('on',view==='table');
-  $('#tableView').classList.toggle('hidden',view!=='table');$('#panes').classList.toggle('hidden',view!=='chart');
-  if(view==='table'){destroy();renderTable();}else drawChart();}
-$('#viewChart').onclick=()=>{view='chart';applyView();};$('#viewTable').onclick=()=>{view='table';applyView();};
+function applyView(){['Home','Chart','Table'].forEach(v=>$('#view'+v).classList.toggle('on',view===v.toLowerCase()));
+  $('#tableView').classList.toggle('hidden',view!=='table');$('#panes').classList.toggle('hidden',view!=='chart');$('#homeView').classList.toggle('hidden',view!=='home');
+  ST.prefs.view=view;save();
+  if(view==='table'){destroy();renderTable();}else if(view==='home'){destroy();renderHome();}else drawChart();}
+$('#viewChart').onclick=()=>{view='chart';applyView();};$('#viewTable').onclick=()=>{view='table';applyView();};$('#viewHome').onclick=()=>{view='home';applyView();};
 $('#refresh').onclick=()=>{Object.keys(BARS).forEach(k=>delete BARS[k]);loadQuotes(true);drawChart();};
 
 // ============================================================================ rules (from evaluate_lists.py)
@@ -381,6 +406,61 @@ async function loadRules(){try{const d=await api('/api/rules');RULES=d.rules||{}
 $('#rulesBtn').onclick=async()=>{await fetch('/api/rules/run',{method:'POST'});$('#rulesBtn').textContent='✓ Checking… (1-2 min)';
   const iv=setInterval(async()=>{if(!(await loadRules())){clearInterval(iv);renderSide();if(view==='table')renderTable();status('rules updated');}},5000);};
 
+
+// ============================================================================ home: everything in one place
+const TOOLC={accumulator:'#2962ff',lists:'#089981',holdings:'#f7a21b',momentum:'#ab47bc',backtest:'#26c6da'};
+let REP=[],repPoll=null;
+function mkt(){const n=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));const d=n.getDay(),m=n.getHours()*60+n.getMinutes();
+  const open=d>0&&d<6&&m>=555&&m<930;return [open?'Market open':'Market closed',open?'#089981':'#787b86',open?'run the daily reports after 3:30 pm':(d>0&&d<6&&m>=930?'good time to run the daily reports':'')];}
+async function loadReports(){try{REP=await api('/api/reports');}catch(e){REP=[];}
+  const running=REP.some(r=>r.status==='running');
+  if(running&&!repPoll)repPoll=setInterval(async()=>{await loadReports();if(view==='home')renderHome(false);},4000);
+  if(!running&&repPoll){clearInterval(repPoll);repPoll=null;loadRules();}}
+function listStats(L){const qs=L.items.map(i=>Q[i.t]).filter(q=>q&&q.ok);const avg=k=>qs.length?qs.reduce((a,q)=>a+(q[k]||0),0)/qs.length:null;
+  const buys=L.items.filter(i=>(RULES[i.t]||{}).v==='BUY').length;return {w1:avg('w1'),since:(()=>{const v=L.items.filter(i=>i.price&&Q[i.t]?.last).map(i=>(Q[i.t].last/i.price-1)*100);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;})(),buys};}
+const sg=v=>v==null?'–':`<b style="color:${v>=0?'var(--up)':'var(--dn)'}">${v>=0?'+':''}${v.toFixed(1)}%</b>`;
+let allQ=false;async function quotesAll(){if(allQ)return;allQ=true;const ts=[...new Set(ST.folders.flatMap(f=>f.lists.flatMap(l=>l.items.map(i=>i.t))))].filter(t=>!Q[t]);
+  for(let i=0;i<ts.length;i+=40){Object.assign(Q,await api('/api/quotes?t='+encodeURIComponent(ts.slice(i,i+40).join(','))));}if(view==='home')renderHome(false);}
+async function renderHome(reload=true){if(reload)await loadReports();quotesAll();const h=$('#homeView');const [mt,mc,mh]=mkt();
+  const now=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
+  const month=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const mp=ST.folders.find(f=>f.name==='Monthly picks');const hasMonth=mp&&mp.lists.some(l=>l.name===month);
+  let H=`<div class="hh"><h1>🏠 UBR Desk</h1><span class="mut">${now}</span><span class="mk" style="background:${mc}33;color:${mc}">${mt}</span><span class="mut">${mh}</span></div>
+  <div class="hsec">Daily routine</div><div class="route">
+   <div><b><i>1</i>After 3:30 pm</b>▶ Run <b style="display:inline">Quality Accumulator</b> below, then Open it.</div>
+   <div><b><i>2</i>Place orders yourself</b>Use the BUY / ADD / SELL table and limit prices in Kite. Nothing is ordered automatically.</div>
+   <div><b><i>3</i>Record what you did</b>trade.bat buy TICKER QTY PRICE (keeps the dip ladder correct).</div>
+   <div><b><i>4</i>Track</b>Charts and Tracker table on your lists; ✓ Check rules after adding stocks.</div></div>
+  <div class="hsec">This month <button class="btn2" id="mkMonth">${hasMonth?'↻ Refresh':'＋ Create'} "${month}" list from today's top 20</button></div>
+  <div class="wls" id="monthBox"></div>
+  <div class="hsec">Reports & tools</div><div class="cards">`;
+  for(const r of REP){const last=r.files[0];
+    H+=`<div class="card" style="--cc:${TOOLC[r.key]}"><div class="row" style="justify-content:space-between"><h3>${esc(r.name)}</h3>
+      <span class="st ${r.status}">${r.status==='idle'?(last?'last: '+last.mtime:'never run'):r.status==='running'?'⏳ running…':r.status==='done'?'✓ updated':'✗ failed'}</span></div>
+      <p>${esc(r.desc)}${r.err?`<br><span style="color:var(--dn)">${esc(r.err)}</span>`:''}</p>
+      <div class="row">${last?`<a class="btn2" target="_blank" href="/reports/${encodeURIComponent(last.f)}">Open latest ↗</a>`:''}
+      <button class="btn2 g" data-run="${r.key}" ${r.status==='running'?'disabled':''}>▶ Run now</button>
+      ${r.files.length>1?`<select data-hist><option value="">Older…</option>${r.files.slice(1).map(f=>`<option value="${esc(f.f)}">${esc(f.f.replace(/\.html$/,''))}</option>`).join('')}</select>`:''}</div></div>`;}
+  H+=`</div><div class="hsec">All your watchlists</div><div class="wls">`;
+  ST.folders.forEach((f,fi)=>f.lists.forEach((l,li)=>{const s2=listStats(l);
+    H+=`<div class="wl" data-fl="${fi},${li}"><div class="f">📁 ${esc(f.name)}</div><div class="n">${esc(l.name)}</div>
+     <div class="m"><span><b>${l.items.length}</b> stocks</span><span>1W ${sg(s2.w1)}</span><span>since added ${sg(s2.since)}</span>${s2.buys?`<span style="color:var(--up)">${s2.buys} BUY</span>`:''}</div></div>`;}));
+  h.innerHTML=H+'</div>';
+  if(mp){const box=$('#monthBox');mp.lists.forEach((l,li)=>{const fi=ST.folders.indexOf(mp);const s2=listStats(l);const d=el('div','wl');
+    d.innerHTML=`<div class="f">📅 Monthly picks</div><div class="n">${esc(l.name)}</div><div class="m"><span><b>${l.items.length}</b> stocks</span><span>1W ${sg(s2.w1)}</span><span>since added ${sg(s2.since)}</span></div>`;
+    d.dataset.fl=`${fi},${li}`;box.append(d);});}
+  h.querySelectorAll('[data-fl]').forEach(d=>d.onclick=()=>{const [fi,li]=d.dataset.fl.split(',').map(Number);ST.active=[fi,li];save();renderSide();loadQuotes();view='table';applyView();});
+  h.querySelectorAll('[data-run]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='⏳ starting…';
+    const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:b.dataset.run})});
+    if(!r.ok)status('run failed: '+(await r.json()).error);renderHome();});
+  h.querySelectorAll('[data-hist]').forEach(sel=>sel.onchange=()=>{if(sel.value)window.open('/reports/'+encodeURIComponent(sel.value),'_blank');sel.value='';});
+  $('#mkMonth').onclick=async()=>{const b=$('#mkMonth');b.disabled=true;b.textContent='⏳ ranking ~300 mid & small caps…';
+    const r=await fetch('/api/monthly',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const j=await r.json();
+    if(!r.ok){status('failed: '+j.error);renderHome();return;}
+    ST=await api('/api/store');ST.prefs=ST.prefs||{};ST.active=[j.fi,j.li];save();renderSide();status(`${j.list}: ${j.n} stocks (${j.added} new)`);
+    await loadQuotes();renderHome();};
+}
+
 // ============================================================================ boot
 TFS.forEach(t=>{const b=el('button','tb'+(t===tf?' on':''),t);b.dataset.tf=t;b.onclick=()=>{tf=t;ST.prefs.tf=t;save();document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===t));drawChart();};$('#tfs').append(b);});
 $('#listBtn').onclick=()=>$('#tree').classList.toggle('hidden');
@@ -390,7 +470,7 @@ document.querySelectorAll('.wlh [data-k]').forEach(h=>h.onclick=()=>{const k=h.d
 (async()=>{status('starting…');ST=await api('/api/store');ST.prefs=ST.prefs||{};tf=ST.prefs.tf||'1D';period=ST.prefs.period||'w1';
   if(!ST.folders?.length)ST.folders=[{name:'Folder',lists:[{name:'Watchlist',items:[]}]}];if(!curList())ST.active=[0,0];
   document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));
-  await loadRules();renderSide();await loadQuotes();select(ST.prefs.sym||curList().items[0]?.t||'^NSEI');})();
+  await loadRules();renderSide();sym=ST.prefs.sym||curList().items[0]?.t||'^NSEI';$('#symTxt').textContent=short(sym);view=ST.prefs.view||'home';applyView();await loadQuotes();if(view==='chart')select(sym);else if(view==='home')renderHome();})();
 </script>
 </body>
 </html>

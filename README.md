@@ -1,7 +1,13 @@
 # UBR Trading Desk (NSE, delivery only)
 
 ## 0. UBR Desk app: watchlists and TradingView-style charts
-Double-click **`0 - UBR Desk (app).bat`**. It opens http://127.0.0.1:8765 in your browser (only this PC can reach it);
+**One place for everything.** The app opens on **🏠 Home**: daily routine, a card for every report (Quality Accumulator,
+watchlist rules check, Kite holdings analysis, Momentum Rotation daily + backtest) with **Open latest ↗**, **▶ Run now**
+and older reports, a **"＋ Create <Month> list"** button that saves today's rule top 20 into *Monthly picks*, and tiles
+for every watchlist (1-week change, since-added return, BUY count). The numbered .bat files still work on their own.
+Folders: Portfolio · Monthly picks · Ideas · Screener lists · Indices · Archive.
+
+Double-click **`0 - START HERE - UBR Desk.bat`**. It opens http://127.0.0.1:8765 in your browser (only this PC can reach it);
 keep the black window open while you use it.
 * **Folders → watchlists → any number of stocks.** Click the list name (top right) for the folder tree: create, rename,
   move or delete folders and lists. Add stocks with the box under it (NSE, BSE `CFF.BO`, indices `^NSEI`).

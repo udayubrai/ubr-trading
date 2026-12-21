@@ -1,12 +1,14 @@
 """UBR Desk: a TradingView-style watchlist and chart app that runs on your own PC.
 
-  Double-click "0 - UBR Desk (app).bat", or:  C:\\venvs\\swing\\Scripts\\python.exe desk_app.py
+  Double-click "0 - START HERE - UBR Desk.bat", or:  C:\\venvs\\swing\\Scripts\\python.exe desk_app.py
 
 It starts a small local server at http://127.0.0.1:8765 (reachable only from this PC) and opens it in your browser.
 Folders, watchlists and indicator settings are saved in desk_data.json next to this file (never committed).
 Prices come from Yahoo Finance (end of day, hourly bars for the last ~2 years) and are cached per day in cache/.
 """
 import json
+from urllib.parse import unquote
+import os
 import pickle
 import threading
 import webbrowser
@@ -27,7 +29,6 @@ CACHE.mkdir(parents=True, exist_ok=True)
 HOST, PORT = "127.0.0.1", 8765
 LOCK = threading.RLock()
 MEM: dict = {}
-RUN = {"proc": None}            # background run of evaluate_lists.py
 
 
 # ----------------------------------------------------------------------------------------- symbols
@@ -280,6 +281,100 @@ def seed_store() -> dict:
     return d
 
 
+
+# ----------------------------------------------------------------------------------------- reports hub
+REPORTS = ROOT / "reports"
+
+
+def kite_xlsx():
+    fs = sorted((ROOT.parents[2] / "Automus" / "Edge").glob("**/holdings-*.xlsx"), key=lambda f: f.stat().st_mtime)
+    return str(fs[-1]) if fs else None
+
+
+TOOLS = [  # key, name, what it does, report file pattern, command (after python)
+    ("accumulator", "Quality Accumulator", "Your main system: today's buy / add / sell list, top-20 mid & small cap compounders, "
+     "dip ladder, backtests. Run after 3:30 pm.", "invest_2*.html", ["invest.py", "--unit", "5000", "--no-open"]),
+    ("lists", "Watchlist rules check", "Every stock in your UBR Desk lists scored with the same rules (BUY / NEAR / WAIT / AVOID).",
+     "lists_*.html", ["evaluate_lists.py", "--no-open"]),
+    ("holdings", "Kite holdings analysis", "Your latest Kite holdings export checked against the rules: keep, add, or exit at review.",
+     "holdings_*.html", ["analyse_holdings.py", "<xlsx>", "--no-open"]),
+    ("momentum", "Momentum Rotation (lump sum)", "Older lump-sum system: 18-stock momentum portfolio and its orders.",
+     "momentum_daily_*.html", ["daily.py", "--capital", "1000000", "--no-open"]),
+    ("backtest", "Momentum Rotation backtest", "Momentum system backtest + 12-month paper trade.",
+     "momentum_backtest_*.html", ["backtest.py", "--capital", "1000000", "--months", "12", "--no-open"]),
+]
+RUNS: dict = {}
+
+
+def run_status(key):
+    pr = RUNS.get(key)
+    if pr is None:
+        return "idle", ""
+    if pr.poll() is None:
+        return "running", ""
+    if pr.returncode == 0:
+        return "done", ""
+    log = CACHE / f"run_{key}.log"
+    tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-3:] if log.exists() else []
+    return "failed", " | ".join(tail)[-300:]
+
+
+def start_run(key):
+    import subprocess
+    import sys
+    if RUNS.get(key) is not None and RUNS[key].poll() is None:
+        return
+    cmd = next(t[4] for t in TOOLS if t[0] == key)
+    if "<xlsx>" in cmd:
+        x = kite_xlsx()
+        if not x:
+            raise ValueError("no holdings-*.xlsx found in your Edge downloads folder")
+        cmd = [x if c == "<xlsx>" else c for c in cmd]
+    log = open(CACHE / f"run_{key}.log", "w", encoding="utf-8")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    RUNS[key] = subprocess.Popen([sys.executable, str(ROOT / cmd[0])] + cmd[1:], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
+                                 env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def reports():
+    out = []
+    for key, name, desc, pat, _ in TOOLS:
+        fs = sorted(REPORTS.glob(pat), key=lambda f: f.stat().st_mtime, reverse=True)
+        st, err = run_status(key)
+        out.append(dict(key=key, name=name, desc=desc, status=st, err=err,
+                        files=[dict(f=f.name, mtime=datetime.fromtimestamp(f.stat().st_mtime).strftime("%d %b %H:%M")) for f in fs[:12]]))
+    return out
+
+
+def monthly_list():
+    """Create (or refresh) this month's watchlist in 'Monthly picks' from today's rule top 20."""
+    import accumulate as A
+    P, _ = A.load()
+    S = A.compounder(P)
+    r = S["rank"].iloc[-1]
+    top = list(r[r <= A.AParams().watch].sort_values().index)
+    q = quotes(top)
+    name = datetime.now().strftime("%B %Y")
+    today = date.today().isoformat()
+    with LOCK:
+        st = load_store()
+        f = next((f for f in st["folders"] if f["name"] == "Monthly picks"), None)
+        if f is None:
+            f = dict(name="Monthly picks", lists=[])
+            st["folders"].insert(1, f)
+        L = next((l for l in f["lists"] if l["name"] == name), None)
+        if L is None:
+            L = dict(name=name, items=[])
+            f["lists"].insert(0, L)
+        have = {i["t"] for i in L["items"]}
+        for t in top:
+            if t not in have:
+                L["items"].append(dict(t=t, added=today, price=q.get(t, {}).get("last"), note=f"rule rank {int(r[t])}"))
+        st["rev"] = st.get("rev", 0) + 1
+        save_store(st)
+    return dict(list=name, n=len(L["items"]), added=len([t for t in top if t not in have]),
+                fi=st["folders"].index(f), li=f["lists"].index(L))
+
 # ----------------------------------------------------------------------------------------- server
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -307,10 +402,18 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/rules":
                 f = CACHE / "rules.json"
                 d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-                return self._send(200, {"rules": d, "running": RUN["proc"] is not None and RUN["proc"].poll() is None})
+                return self._send(200, {"rules": d, "running": run_status("lists")[0] == "running"})
             if u.path == "/api/quotes":
                 ts = [norm(t) for t in q.get("t", "").split(",") if t.strip()]
                 return self._send(200, quotes(ts))
+            if u.path == "/api/reports":
+                return self._send(200, reports())
+            if u.path.startswith("/reports/"):
+                f = (REPORTS / unquote(u.path[len("/reports/"):])).resolve()
+                if REPORTS.resolve() not in f.parents or not f.is_file():
+                    return self._send(404, {"error": "not found"})
+                ct = {".html": "text/html; charset=utf-8", ".csv": "text/csv; charset=utf-8"}.get(f.suffix, "application/octet-stream")
+                return self._send(200, f.read_bytes(), ct)
             path = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
             f = (WEB / path).resolve()
             if WEB.resolve() not in f.parents or not f.is_file():
@@ -327,12 +430,13 @@ class H(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if u.path == "/api/rules/run":
-                if RUN["proc"] is None or RUN["proc"].poll() is not None:
-                    import subprocess
-                    import sys
-                    RUN["proc"] = subprocess.Popen([sys.executable, str(ROOT / "evaluate_lists.py"), "--no-open"], cwd=ROOT,
-                                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                start_run("lists")
                 return self._send(200, {"running": True})
+            if u.path == "/api/run":
+                start_run(body["key"])
+                return self._send(200, {"running": True})
+            if u.path == "/api/monthly":
+                return self._send(200, monthly_list())
             if u.path == "/api/store":
                 with LOCK:
                     cur = load_store()
