@@ -236,9 +236,55 @@ border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px}.mbox h3{
 footer{color:var(--mut);font-size:12px;padding:30px 28px 40px}
 .ichart{height:420px;background:var(--card);border-radius:14px;border:1px solid var(--bd);padding:6px;margin-top:8px;box-shadow:var(--shadow)}
 .ichart.short{height:260px}.ichart.tall{height:580px}
+.tw thead th.srt{cursor:pointer;user-select:none;white-space:nowrap}
+.tw thead th.srt:hover{text-decoration:underline}
+.tw thead th[data-dir="asc"]::after{content:" ▲";font-size:.8em} .tw thead th[data-dir="desc"]::after{content:" ▼";font-size:.8em}
+.tw thead tr.cf th{padding:3px 4px;background:var(--card);position:static}
+.tw thead tr.cf input{width:100%;min-width:52px;box-sizing:border-box;padding:3px 5px;font:inherit;font-size:11px;
+  border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit}
+.tw thead tr.cf input:focus{outline:2px solid #6366f1;outline-offset:-1px}
+.tw thead tr.cf input.act{border-color:#6366f1;background:color-mix(in srgb,#6366f1 10%,transparent)}
+.tw tbody tr.cfh{display:none}
+.cfinfo{font-size:11px;opacity:.7;padding:4px 10px}
 """
 
 JS = r"""
+// ---- every table: click a header to sort (again to reverse); the row under the headers filters each column.
+//      Numbers: >5  <20  >=10  5..20  !0  (or just a number = equal).  Text: contains; !text = does not contain.
+(()=>{
+const num=t=>{t=String(t).replace(/[₹,+%×x\s]/g,'').replace(/−/g,'-');return /^-?\d*\.?\d+$/.test(t)?parseFloat(t):null;};
+function test(expr,cell,isNum){
+  expr=expr.trim();if(!expr)return true;const txt=cell.textContent.trim().toLowerCase();
+  if(isNum){const v=num(cell.textContent);let m;
+    if((m=expr.match(/^(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)$/)))return v!==null&&v>=+m[1]&&v<=+m[2];
+    if((m=expr.match(/^(>=|<=|>|<|=|!=?)\s*(-?[\d.]+)$/))){if(v===null)return false;const x=+m[2];
+      return {'>':v>x,'<':v<x,'>=':v>=x,'<=':v<=x,'=':v===x,'!':v!==x,'!=':v!==x}[m[1]];}
+    if(/^-?[\d.]+$/.test(expr))return v!==null&&Math.abs(v-+expr)<1e-9;}
+  const e=expr.toLowerCase();return e.startsWith('!')?!txt.includes(e.slice(1)):txt.includes(e);
+}
+document.querySelectorAll('.tw table').forEach(tb=>{
+  if(!tb.tHead||!tb.tBodies[0])return;const hr=tb.tHead.rows[0],hs=[...hr.cells],rows=()=>[...tb.tBodies[0].rows];
+  const isNum=hs.map((_,ci)=>{const vals=rows().map(r=>r.cells[ci]?r.cells[ci].textContent.trim():'').filter(t=>t&&t!=='–'&&t!=='-'&&t!=='nan');
+    return vals.length>0&&vals.filter(t=>num(t)!==null).length>=vals.length*0.8;});
+  hs.forEach((th,ci)=>{th.classList.add('srt');th.title=(th.title?th.title+' · ':'')+'click to sort';th.onclick=()=>{
+    const dir=th.dataset.dir==='desc'?'asc':'desc';hs.forEach(h=>delete h.dataset.dir);th.dataset.dir=dir;
+    const k=r=>r.cells[ci]?(isNum[ci]?num(r.cells[ci].textContent):r.cells[ci].textContent.trim().toLowerCase()):null;
+    rows().sort((a,b)=>{const x=k(a),y=k(b);if(x===null&&y===null)return 0;if(x===null)return 1;if(y===null)return -1;
+      const c=isNum[ci]?x-y:String(x).localeCompare(String(y));return dir==='asc'?c:-c;}).forEach(r=>tb.tBodies[0].appendChild(r));};});
+  if(rows().length<4)return;
+  const fr=document.createElement('tr');fr.className='cf';
+  hs.forEach((th,ci)=>{const c=document.createElement('th');const i=document.createElement('input');
+    i.placeholder=isNum[ci]?'>0, 5..20':'filter';i.title=isNum[ci]?'Numbers: >5  <20  >=10  5..20  !0':'Text contains (start with ! to exclude)';
+    i.dataset.ci=ci;i.addEventListener('input',run);c.appendChild(i);fr.appendChild(c);});
+  tb.tHead.appendChild(fr);
+  const info=document.createElement('div');info.className='cfinfo';tb.closest('.tw').after(info);
+  function run(){const f=[...fr.querySelectorAll('input')].map(i=>(i.classList.toggle('act',!!i.value.trim()),[+i.dataset.ci,i.value]))
+      .filter(([,v])=>v.trim());let n=0;const all=rows();
+    all.forEach(r=>{const ok=f.every(([ci,v])=>r.cells[ci]&&test(v,r.cells[ci],isNum[ci]));r.classList.toggle('cfh',!ok);if(ok)n++;});
+    info.innerHTML=f.length?`showing ${n} of ${all.length} rows · <a href="#" class="cfclr">clear filters</a>`:'';
+    const a=info.querySelector('.cfclr');if(a)a.onclick=e=>{e.preventDefault();fr.querySelectorAll('input').forEach(i=>i.value='');run();};}
+});
+})();
 const dark=matchMedia('(prefers-color-scheme: dark)').matches;
 let curSector='all',curQ='';
 function applyFilter(){
@@ -373,4 +419,5 @@ document.querySelectorAll('[data-fig]').forEach(el=>{const f=themed(FIGS[el.data
 document.querySelectorAll('[data-chart]').forEach(b=>b.addEventListener('click',()=>openChart(b.dataset.chart,b.dataset.title||'')));
 modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('mclose')){modal.hidden=true;closeTV();Plotly.purge('mchart');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){modal.hidden=true;closeTV();Plotly.purge('mchart');}});
+
 """
