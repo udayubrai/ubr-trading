@@ -27,6 +27,7 @@ CACHE.mkdir(parents=True, exist_ok=True)
 HOST, PORT = "127.0.0.1", 8765
 LOCK = threading.RLock()
 MEM: dict = {}
+RUN = {"proc": None}            # background run of evaluate_lists.py
 
 
 # ----------------------------------------------------------------------------------------- symbols
@@ -303,6 +304,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, search(q.get("q", "")))
             if u.path == "/api/bars":
                 return self._send(200, bars(norm(q["t"]), q.get("tf", "1D")))
+            if u.path == "/api/rules":
+                f = CACHE / "rules.json"
+                d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+                return self._send(200, {"rules": d, "running": RUN["proc"] is not None and RUN["proc"].poll() is None})
             if u.path == "/api/quotes":
                 ts = [norm(t) for t in q.get("t", "").split(",") if t.strip()]
                 return self._send(200, quotes(ts))
@@ -321,6 +326,13 @@ class H(BaseHTTPRequestHandler):
             return self._send(403, {"error": "forbidden"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+            if u.path == "/api/rules/run":
+                if RUN["proc"] is None or RUN["proc"].poll() is not None:
+                    import subprocess
+                    import sys
+                    RUN["proc"] = subprocess.Popen([sys.executable, str(ROOT / "evaluate_lists.py"), "--no-open"], cwd=ROOT,
+                                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return self._send(200, {"running": True})
             if u.path == "/api/store":
                 with LOCK:
                     cur = load_store()

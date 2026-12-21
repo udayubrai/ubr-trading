@@ -92,6 +92,7 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
     <button id="viewChart" class="tb on">📈 Chart</button>
     <button id="viewTable" class="tb">📋 Tracker table</button>
     <button id="refresh" class="tb" title="Reload prices">⟳</button>
+    <button id="rulesBtn" class="tb" title="Check every stock in your lists against the Quality Accumulator rules (1-2 min)">✓ Check rules</button>
     <span id="status"></span>
   </header>
   <main id="center">
@@ -138,7 +139,7 @@ const CAT=[ // the indicator catalog: overlays on price, or their own pane
  {id:'atr',name:'ATR',kind:'pane',p:{len:14},color:'#f23645',on:false},
  {id:'adx',name:'ADX / DMI',kind:'pane',p:{len:14},color:'#ff6d00',on:false},
 ];
-let ST=null; const Q={}, BARS={}; let charts=[], sym=null, tf='1D', period='w1', view='chart', sortK=null, sortDir=-1;
+let ST=null; const Q={}, BARS={}; let RULES={}; let charts=[], sym=null, tf='1D', period='w1', view='chart', sortK=null, sortDir=-1;
 const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).error||r.status);return r.json();};
 let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ST)}).then(async r=>{const j=await r.json();if(r.ok)ST.rev=j.rev;else if(r.status===409){status('lists changed in another tab: reloaded');syncStore();}else status('save failed: '+j.error);}).catch(e=>status('save failed: '+e.message));},400);}
 // pick up lists changed elsewhere (another tab, or added from Python) when you come back to this tab
@@ -290,6 +291,7 @@ function renderDet(){const d=$('#det');if(!sym){d.innerHTML='';return;}const q=Q
    <div class="kv"><div><small>1 week</small>${pct(q.w1)}</div><div><small>1 month</small>${pct(q.m1)}</div><div><small>3 months</small>${pct(q.m3)}</div>
    <div><small>1 year</small>${pct(q.y1)}</div><div><small>From 52W high</small>${pct(q.hi52)}</div><div><small>RSI 14</small>${fmt(q.rsi,1)}</div>
    <div><small>vs SMA 50</small>${pct(q.sma50)}</div><div><small>vs SMA 200</small>${pct(q.sma200)}</div><div><small>Volume vs 20d</small>${q.volx==null?'–':fmt(q.volx,1)+'×'}</div></div>
+   ${RULES[sym]?`<div style="margin-top:8px">${rulePill(sym)} <span class="mut">${esc(RULES[sym].why)}</span></div>`:''}
    ${it?`<div class="kv" style="grid-template-columns:1fr 1fr"><div><small>Added</small>${it.added}${it.price?' @ '+fmt(it.price):''}</div><div><small>Since added</small>${pct(since)}</div></div>`:''}
    <div style="margin-top:10px;display:flex;gap:6px">${it?`<select id="cp"><option value="">Copy to list…</option>${other.join('')}</select>`:`<button class="tb" id="addCur" style="background:var(--blue);color:#fff">＋ Add to this list</button>`}</div>`;
   const cp=$('#cp');if(cp)cp.onchange=()=>{if(!cp.value)return;const [f,l]=cp.value.split(',').map(Number);const L=ST.folders[f].lists[l];
@@ -346,6 +348,7 @@ function renderTable(){const L=curList(),t=$('#tableView');const rows=L.items.ma
     ['3M',r=>r.q.m3,r=>pct(r.q.m3)],['1Y',r=>r.q.y1,r=>pct(r.q.y1)],['Since added',r=>r.since,r=>pct(r.since)+`<br><span class="mut" style="font-size:11px">${r.it.added}</span>`],
     ['RSI',r=>r.q.rsi,r=>{const x=r.q.rsi;return x==null?'–':`<span class="${x>=70?'dn':x<=30?'up':''}">${fmt(x,1)}</span>`;}],
     ['vs SMA50',r=>r.q.sma50,r=>pct(r.q.sma50)],['vs SMA200',r=>r.q.sma200,r=>pct(r.q.sma200)],['From 52W high',r=>r.q.hi52,r=>pct(r.q.hi52)],
+    ['Rules',r=>['BUY','NEAR','WAIT','NO SCORE','AVOID'].indexOf((RULES[r.it.t]||{}).v),r=>rulePill(r.it.t)],
     ['Vol×',r=>r.q.volx,r=>r.q.volx==null?'–':fmt(r.q.volx,1)+'×'],
     ['Trend',r=>r.q.sma200,r=>r.q.sma200==null?'–':r.q.sma200>=0?'<span class="pill up up">Above 200</span>':'<span class="pill dn dn">Below 200</span>'],
     ['60 days',r=>r.q.m3,r=>`<canvas width="110" height="26" data-spark="${esc(r.it.t)}"></canvas>`]];
@@ -369,6 +372,15 @@ function applyView(){$('#viewChart').classList.toggle('on',view==='chart');$('#v
 $('#viewChart').onclick=()=>{view='chart';applyView();};$('#viewTable').onclick=()=>{view='table';applyView();};
 $('#refresh').onclick=()=>{Object.keys(BARS).forEach(k=>delete BARS[k]);loadQuotes(true);drawChart();};
 
+// ============================================================================ rules (from evaluate_lists.py)
+const RC={'BUY':'#089981','NEAR':'#26c6da','WAIT':'#f7a21b','AVOID':'#f23645','NO SCORE':'#787b86'};
+function rulePill(t){const r=RULES[t];if(!r)return '<span class="mut">–</span>';
+  return `<span class="pill" title="${esc(r.why)}" style="background:${RC[r.v]}26;color:${RC[r.v]}">${r.v}${r.rank&&r.v!=='NO SCORE'?' #'+r.rank:''}</span>`;}
+async function loadRules(){try{const d=await api('/api/rules');RULES=d.rules||{};
+  $('#rulesBtn').textContent=d.running?'✓ Checking…':`✓ Rules ${RULES._date?RULES._date.slice(5,16):'(never run)'}`;return d.running;}catch(e){return false;}}
+$('#rulesBtn').onclick=async()=>{await fetch('/api/rules/run',{method:'POST'});$('#rulesBtn').textContent='✓ Checking… (1-2 min)';
+  const iv=setInterval(async()=>{if(!(await loadRules())){clearInterval(iv);renderSide();if(view==='table')renderTable();status('rules updated');}},5000);};
+
 // ============================================================================ boot
 TFS.forEach(t=>{const b=el('button','tb'+(t===tf?' on':''),t);b.dataset.tf=t;b.onclick=()=>{tf=t;ST.prefs.tf=t;save();document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===t));drawChart();};$('#tfs').append(b);});
 $('#listBtn').onclick=()=>$('#tree').classList.toggle('hidden');
@@ -378,7 +390,7 @@ document.querySelectorAll('.wlh [data-k]').forEach(h=>h.onclick=()=>{const k=h.d
 (async()=>{status('starting…');ST=await api('/api/store');ST.prefs=ST.prefs||{};tf=ST.prefs.tf||'1D';period=ST.prefs.period||'w1';
   if(!ST.folders?.length)ST.folders=[{name:'Folder',lists:[{name:'Watchlist',items:[]}]}];if(!curList())ST.active=[0,0];
   document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===tf));
-  renderSide();await loadQuotes();select(ST.prefs.sym||curList().items[0]?.t||'^NSEI');})();
+  await loadRules();renderSide();await loadQuotes();select(ST.prefs.sym||curList().items[0]?.t||'^NSEI');})();
 </script>
 </body>
 </html>
