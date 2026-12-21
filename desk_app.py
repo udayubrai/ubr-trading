@@ -25,7 +25,7 @@ STORE = ROOT / "desk_data.json"
 CACHE = ROOT / "cache" / "desk"
 CACHE.mkdir(parents=True, exist_ok=True)
 HOST, PORT = "127.0.0.1", 8765
-LOCK = threading.Lock()
+LOCK = threading.RLock()
 MEM: dict = {}
 
 
@@ -322,8 +322,13 @@ class H(BaseHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
             if u.path == "/api/store":
+                with LOCK:
+                    cur = load_store()
+                    if body.get("rev", 0) != cur.get("rev", 0):   # a stale tab must reload before it can save
+                        return self._send(409, {"error": "lists changed elsewhere; reloaded", "rev": cur.get("rev", 0)})
+                    body["rev"] = cur.get("rev", 0) + 1
                 save_store(body)
-                return self._send(200, {"ok": True})
+                return self._send(200, {"ok": True, "rev": body["rev"]})
             return self._send(404, {"error": "not found"})
         except Exception as e:
             return self._send(500, {"error": str(e)})

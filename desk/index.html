@@ -140,7 +140,10 @@ const CAT=[ // the indicator catalog: overlays on price, or their own pane
 ];
 let ST=null; const Q={}, BARS={}; let charts=[], sym=null, tf='1D', period='w1', view='chart', sortK=null, sortDir=-1;
 const api=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).error||r.status);return r.json();};
-let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>api('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ST)}).catch(e=>status('save failed: '+e.message)),400);}
+let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{saveT=null;fetch('/api/store',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ST)}).then(async r=>{const j=await r.json();if(r.ok)ST.rev=j.rev;else if(r.status===409){status('lists changed in another tab: reloaded');syncStore();}else status('save failed: '+j.error);}).catch(e=>status('save failed: '+e.message));},400);}
+// pick up lists changed elsewhere (another tab, or added from Python) when you come back to this tab
+async function syncStore(){if(saveT||!ST)return;try{const d=await api('/api/store');if(JSON.stringify(d)!==JSON.stringify(ST)){ST=d;ST.prefs=ST.prefs||{};if(!curList())ST.active=[0,0];renderSide();loadQuotes();if(view==='table')renderTable();status('lists updated');}}catch(e){}}
+window.addEventListener('focus',syncStore);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncStore();});
 function status(t){$('#status').textContent=t;}
 const fmt=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=x=>x==null||!isFinite(x)?'<span class="mut">–</span>':`<span class="${x>=0?'up':'dn'}">${x>=0?'+':''}${x.toFixed(2)}%</span>`;
