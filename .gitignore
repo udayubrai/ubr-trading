@@ -15,3 +15,5 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+desk_data.json
+desk_data.tmp

@@ -1,5 +1,17 @@
 # UBR Trading Desk (NSE, delivery only)
 
+## 0. UBR Desk app: watchlists and TradingView-style charts
+Double-click **`0 - UBR Desk (app).bat`**. It opens http://127.0.0.1:8765 in your browser (only this PC can reach it);
+keep the black window open while you use it.
+* **Folders → watchlists → any number of stocks.** Click the list name (top right) for the folder tree: create, rename,
+  move or delete folders and lists. Add stocks with the box under it (NSE, BSE `CFF.BO`, indices `^NSEI`).
+* **Charts:** candles, volume, timeframes 1h, 4h, 1D, 1W, 1M. **ƒx Indicators:** SMA ×3, EMA ×2, Bollinger Bands,
+  Supertrend, VWAP (intraday), 52W high + add levels, RSI, MACD, Stochastic, ATR, ADX/DMI, each with editable settings.
+* **Tracking:** the list shows 1D/1W/1M/3M/1Y change; **📋 Tracker table** shows every stock in the list with returns,
+  *since added* (price recorded when you add a stock), RSI, distance from SMA 50/200 and the 52-week high, volume
+  spike and a 60-day sparkline, sortable. Start typing anywhere to jump to a symbol; ↑/↓ move through the list.
+* Saved in `desk_data.json` (never committed). Prices: Yahoo Finance, refreshed once a day (⟳ to reload).
+
 Two systems. **Start with the Quality Accumulator** (small buys, long holding, add on dips).
 The Momentum Rotation further down is for a lump sum.
 
@@ -100,6 +112,7 @@ Monthly, run **`3 - Momentum Rotation backtest.bat`**: backtest since 2018, the 
 ## Files
 | File | What |
 |---|---|
+| `desk_app.py`, `desk/index.html` | UBR Desk app: local server + TradingView-style watchlist UI |
 | `accumulate.py`, `invest.py` | Quality Accumulator: rules + backtester, daily report + trade log |
 | `momentum.py` | signals, rules and the portfolio backtester (costs: STT, stamp, exchange, SEBI, GST, DP ₹15.93, 5 bps slippage) |
 | `daily.py` | daily dashboard and orders |
