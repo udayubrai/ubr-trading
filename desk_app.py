@@ -339,7 +339,7 @@ def start_run(key):
 def reports():
     out = []
     for key, name, desc, pat, _ in TOOLS:
-        fs = sorted(REPORTS.glob(pat), key=lambda f: f.stat().st_mtime, reverse=True)
+        fs = sorted(REPORTS.glob(pat), key=lambda f: f.name, reverse=True)   # names end in the report date
         st, err = run_status(key)
         out.append(dict(key=key, name=name, desc=desc, status=st, err=err,
                         files=[dict(f=f.name, mtime=datetime.fromtimestamp(f.stat().st_mtime).strftime("%d %b %H:%M")) for f in fs[:12]]))
