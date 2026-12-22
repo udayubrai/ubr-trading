@@ -45,6 +45,7 @@ _prices: dict[str, dict] = {}
 _map: dict | None = None
 _login_at = 0.0
 _error = ""
+_reply = ""              # HDFC's own short reason for the last refusal
 NO_KEYS = "Add your API key and secret first."
 
 
@@ -104,7 +105,7 @@ def status() -> dict:
 
 # ------------------------------------------------------------------------------------------ calls
 def _call(method: str, path: str, params: dict | None = None, body: dict | None = None, auth=True):
-    global _error
+    global _error, _reply
     if (method, path) not in ALLOWED:
         raise BrokerError("Blocked: this connection is read-only.")
     head = dict(UA)
@@ -124,6 +125,10 @@ def _call(method: str, path: str, params: dict | None = None, body: dict | None 
         _error = "The InvestRight login has expired. Log in again."
         raise BrokerError(_error)
     if r.status_code != 200:
+        try:
+            _reply = str(r.json().get("error", ""))[:80]
+        except (ValueError, AttributeError):
+            _reply = ""
         _error = f"InvestRight answered with error {r.status_code}" + (
             " (check the API key and secret, and whether your app needs a registered IP address)." if r.status_code in (400, 401, 403) else ".")
         raise BrokerError(_error)
@@ -149,7 +154,7 @@ def request_token_from(text: str) -> str:
     """Accepts the bare token or the whole address the login page sent you back to."""
     text = (text or "").strip()
     if "=" in text:
-        q = parse_qs(urlparse(text).query or text)
+        q = parse_qs((urlparse(text).query or text).replace("+", "%2B"))      # a + in the code is a +, not a space
         for k in ("request_token", "requestToken", "requesttoken"):
             if q.get(k):
                 return q[k][0].strip()
@@ -158,12 +163,22 @@ def request_token_from(text: str) -> str:
 
 
 def finish_login(request_token: str):
-    global _login_at
+    global _login_at, _error
     if not request_token:
         raise BrokerError("The login came back without a request token.")
     if time.time() - _login_at > LOGIN_WINDOW:
         raise BrokerError("No login was started from UBR Desk in the last 15 minutes. Press Log in again.")
-    d = _call("POST", "/access-token", {"request_token": request_token}, {"apiSecret": keys()[1]}, auth=False)
+    try:
+        d = _call("POST", "/access-token", {"request_token": request_token}, {"apiSecret": keys()[1]}, auth=False)
+    except BrokerError as e:
+        # checked against the real service: a wrong secret says "invalid login attempt", a bad code "invalid credentials"
+        if _reply == "invalid credentials":
+            _error = "HDFC refused the login code: it is too old or was already used. Log in again and paste the new address straight away."
+        elif _reply == "invalid login attempt":
+            _error = "HDFC refused the API secret. Check it in the key file."
+        else:
+            raise
+        raise BrokerError(_error) from None
     d = d.get("data", d) if isinstance(d.get("data", d), dict) else d
     t = d.get("accessToken") or d.get("access_token")
     if not t:

@@ -557,6 +557,7 @@ function liveBox(msg){const b=$('#liveBox');b.classList.remove('hidden');
   on('#lbKeys',async()=>{await post('/api/broker/keys');const w=setInterval(async()=>{if(b.classList.contains('hidden')||BRK.connected){clearInterval(w);return;}const s=await api('/api/broker');if(s.keys!==BRK.keys){BRK=s;clearInterval(w);liveBox();}},2000);});
   on('#lbIn',async()=>{window.open('/investright/login','_blank','noopener');});
   on('#lbTok',async()=>{BRK=await post('/api/broker/token',{text:$('#lbT').value});liveErr='';liveBox();liveTick(true);});
+  if($('#lbT'))$('#lbT').onpaste=()=>setTimeout(()=>{if(/request_?token=/i.test($('#lbT').value))$('#lbTok').click();},50);
   on('#lbOut',async()=>{BRK=await post('/api/broker/logout');liveErr='';liveLook();liveBox();loadQuotes(true);});
   on('#lbSync',async()=>{const r=await post('/api/broker/sync');const p=ST.prefs,a=ST.active;ST=await api('/api/store');ST.prefs=p;renderSide();await loadQuotes();if(view==='table')renderTable();
     liveBox(`${r.n} holdings read: ${r.changed} updated, ${r.new.length} new.`+(r.gone.length?` In your list but not in the account (left as they are): ${r.gone.map(short).join(', ')}.`:'')+(r.unmatched.length?` Could not match: ${r.unmatched.join(', ')}.`:''));});}
