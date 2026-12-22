@@ -119,6 +119,7 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
     <span id="tfs"></span>
     <div class="sep"></div>
     <button id="indBtn" class="tb">ƒx Indicators</button>
+    <button id="srBtn" class="tb" title="Support and resistance: Simple shows only the nearest levels, Detailed shows everything, Off shows none"></button>
     <div class="sep"></div>
     <button id="viewHome" class="tb">🏠 Home</button>
     <button id="viewChart" class="tb on">📈 Chart</button>
@@ -189,7 +190,7 @@ const fmt=(x,d=2)=>x==null||!isFinite(x)?'–':Number(x).toLocaleString('en-IN',
 const pct=x=>x==null||!isFinite(x)?'<span class="mut">–</span>':`<span class="${x>=0?'up':'dn'}">${x>=0?'+':''}${x.toFixed(2)}%</span>`;
 const short=t=>t.replace(/\.(NS|BO)$/,'').replace(/^\^/,'');
 function ind(id){const d=CAT.find(c=>c.id===id),s=(ST.prefs.ind||{})[id]||{};return {...d,on:s.on??d.on,p:{...d.p,...(s.p||{})},color:s.color||d.color};}
-function setInd(id,patch){ST.prefs.ind=ST.prefs.ind||{};const cur=ST.prefs.ind[id]||{};ST.prefs.ind[id]={...cur,...patch,p:{...(cur.p||{}),...(patch.p||{})}};save();}
+function setInd(id,patch){if(patch.on===true){if(id==='struct'||id==='dyn')ST.prefs.sr='detail';else if((id==='srz'||id==='plan')&&ST.prefs.sr==='off')ST.prefs.sr='simple';}ST.prefs.ind=ST.prefs.ind||{};const cur=ST.prefs.ind[id]||{};ST.prefs.ind[id]={...cur,...patch,p:{...(cur.p||{}),...(patch.p||{})}};save();}
 const curList=()=>{const [f,l]=ST.active;return ST.folders[f]?.lists[l];};
 
 // ============================================================================ indicator math
@@ -232,14 +233,15 @@ let LIVE_BAR=null;
 async function drawChart(){
   if(view!=='chart'||!sym)return;const tok=++drawTok;
   let b;try{b=await getBars(sym,tf);}catch(e){destroy();$('#panes').innerHTML=`<div class="empty">Could not load ${short(sym)} (${tf}): ${e.message}</div>`;return;}
-  const srOn={};['srz','struct','dyn','plan'].forEach(k=>srOn[k]=ind(k));let hb=null,tops=[];
+  const mode=srMode(),simple=mode==='simple';srLook();
+  const srOn={};['srz','struct','dyn','plan'].forEach(k=>{const o=ind(k);srOn[k]=mode==='off'||(simple&&(k==='struct'||k==='dyn'))?{...o,on:false}:o;});let hb=null,tops=[];
   if(b.length>40&&Object.values(srOn).some(x=>x.on)){const need=[...new Set([SR.HTF[tf],...SR.TOP[tf]].filter(Boolean))];
     const got=await Promise.all(need.map(f=>getBars(sym,f).catch(()=>[])));const G=Object.fromEntries(need.map((f,i)=>[f,got[i]]));hb=G[SR.HTF[tf]];tops=SR.TOP[tf].map(f=>({tf:f,b:G[f]}));}
   if(tok!==drawTok)return;
   destroy();
   if(!b.length){$('#panes').innerHTML=`<div class="empty">No ${tf} data for ${short(sym)} on Yahoo Finance.${tf.endsWith('h')?' Hourly bars exist only for the last ~2 years and not for every stock.':''}</div>`;return;}
   const intraday=tf.endsWith('h'),C=b.map(x=>x.close),panes=CAT.filter(c=>c.kind==='pane').map(c=>ind(c.id)).filter(x=>x.on);
-  const sr=b.length>40?calcSR(b,srOn,hb,tops):null;
+  const sr=b.length>40&&mode!=='off'?calcSR(b,srOn,hb,tops):null;
   const host=$('#panes');if(sr&&srOn.plan.on)host.append(planStrip(sr.P,srOn.plan.p.amount));const mk=(h,isLast)=>{const d=el('div','pane');d.style.flex=h;host.append(d);const lg=el('div','leg');d.append(lg);
     const c=LightweightCharts.createChart(d,{...TV,autoSize:true,timeScale:{...TV.timeScale,timeVisible:intraday,secondsVisible:false,visible:isLast}});return {chart:c,leg:lg,div:d,legend:[]};};
   const main=mk(panes.length?'1 1 66%':'1 1 100%',!panes.length);charts.push(main);
@@ -253,7 +255,7 @@ async function drawChart(){
     main.chart.priceScale('right').applyOptions({scaleMargins:{top:.06,bottom:.2}});
     main.legend.push({id:'vol',name:`Vol MA ${v.p.ma}`,color:'#787b86',vals:[b.map(x=>x.volume),vma],fmt:x=>fmt(x,0)});}
   for(const o of CAT.filter(c=>c.kind==='over').map(c=>ind(c.id)).filter(x=>x.on)){
-    if(o.name==='SMA'||o.name==='EMA'){const a=(o.name==='SMA'?sma:ema)(C,o.p.len);line(main.chart,a,b,{color:o.color,lineWidth:2});
+    if(o.name==='SMA'||o.name==='EMA'){const a=(o.name==='SMA'?sma:ema)(C,o.p.len);line(main.chart,a,b,{color:o.color,lineWidth:mode==='detail'?2:1,lastValueVisible:mode==='detail'});
       main.legend.push({id:o.id,name:`${o.name} ${o.p.len}`,color:o.color,vals:[a]});}
     else if(o.id==='bb'){const m=sma(C,o.p.len),s=stdev(C,o.p.len),u=m.map((x,i)=>x==null||s[i]==null?null:x+o.p.mult*s[i]),l=m.map((x,i)=>x==null||s[i]==null?null:x-o.p.mult*s[i]);
       line(main.chart,m,b,{color:'#ff6d00'});line(main.chart,u,b,{color:o.color});line(main.chart,l,b,{color:o.color});
@@ -287,13 +289,22 @@ async function drawChart(){
       if(!pr||pr.time==null){charts.forEach(o=>o!==a&&o.chart.clearCrosshairPosition());return;}
       charts.forEach(o=>{if(o===a||!o.series||i<0)return;const y=o===charts[0]?b[i].close:o.legend[0]?.vals[0][i];if(y==null)return;try{o.chart.setCrosshairPosition(y,pr.time,o.series);}catch(e){}});});});
   legend(b,-1);
-  const show={'1h':200,'4h':150,'1D':260,'1W':160,'1M':120}[tf];const setR=()=>main.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,b.length-show),to:b.length+8});setR();requestAnimationFrame(()=>requestAnimationFrame(setR));
+  const show={'1h':200,'4h':150,'1D':260,'1W':160,'1M':120}[tf];const setR=()=>main.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,b.length-show),to:b.length+(simple&&sr?Math.max(8,Math.min(show*.45,show*165/Math.max(300,main.div.clientWidth-70))):8)});setR();requestAnimationFrame(()=>requestAnimationFrame(setR));
 }
 // ---- support & resistance (maths in sr.js)
 function calcSR(b,on,hb,tops){const cb=SR.closed(b),Z=SR.zones(cb,tf,hb,{touches:on.srz.p.touches,show:on.srz.p.show});
   // which side of a zone we are on follows the live price
   const px=b[b.length-1].close;Z.forEach(z=>{z.side=px>z.hi?'S':px<z.lo?'R':'IN';});return {cb,Z,P:SR.plan(b,Z,tops)};}
-function drawSR(b,main,cs,on,{cb,Z,P}){const d={};
+const SRM=['simple','detail','off'];
+const srMode=()=>SRM.includes(ST.prefs.sr)?ST.prefs.sr:'simple';
+function srLook(){$('#srBtn').textContent='Levels: '+{simple:'Simple',detail:'Detailed',off:'Off'}[srMode()];}
+// Simple: the zone price is in (if any), the nearest support and the nearest resistance. Nothing else.
+function nearest(Z,px){const g=s=>Z.filter(z=>z.side===s).sort((a,b)=>Math.abs(a.mid-px)-Math.abs(b.mid-px))[0];return [g('IN'),g('S'),g('R')].filter(Boolean);}
+function drawSimple(b,cs,on,{Z,P}){
+  const z=on.srz.on?nearest(Z,b[b.length-1].close):[];
+  if(on.plan.on&&P.sup&&['confirmed','edge','poor'].includes(P.state)){z.push({side:'X',lo:P.inval,hi:P.inval});cs.createPriceLine({price:P.inval,color:'#f23645',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});}
+  cs.attachPrimitive(new SR.Layer(b,{simple:z}));}
+function drawSR(b,main,cs,on,{cb,Z,P}){if(srMode()==='simple')return drawSimple(b,cs,on,{Z,P});const d={};
   if(on.srz.on){d.zones=Z;main.legend.push({id:'srz',name:`S/R zones: ${Z.filter(z=>z.side==='S').length} support, ${Z.filter(z=>z.side==='R').length} resistance`,color:'#4fd1b5',vals:[]});}
   if(on.struct.on){d.st=SR.structure(cb,SR.K[tf]);d.order=SR.orderZones(cb,d.st);
     main.legend.push({id:'struct',name:`Structure ${tf}: ${BIAS[d.st.bias][1]}${d.st.last?' ('+d.st.last+')':''}`,color:BIAS[d.st.bias][0],vals:[]});}
@@ -310,10 +321,10 @@ const VERD={confirmed:['#089981','CONFIRMED AT SUPPORT','Held the zone and close
   edge:['#f7a21b','AT THE EDGE: WAIT','Price is at support. No confirming close yet.'],mid:['#787b86','MID-RANGE: WAIT','Price is between zones. Let it come to an edge.'],
   late:['#787b86','LATE','It has already moved away from support. Risk is now wide.'],against:['#f23645','HIGHER TIMEFRAME IS DOWN: STAND ASIDE','Support is less reliable against the bigger trend.'],
   broken:['#f23645','SUPPORT JUST BROKE','A close went through a zone. It may now act as resistance.'],failing:['#f23645','BELOW INVALIDATION','Price is under the level where the idea is wrong.'],thin:['#787b86','TOO LITTLE MOVEMENT','This stock barely trades or moves, so levels and risk would mean nothing.'],none:['#787b86','NO SUPPORT ZONE BELOW','Nothing to anchor risk to on this timeframe.']};
-function planStrip(P,amt){const d=el('div','plan'+(ST.prefs.planMin?' min':''));const [c,t,why]=VERD[P.state],idx=sym.startsWith('^');
+function planStrip(P,amt){const min=ST.prefs.planMin??srMode()==='simple',d=el('div','plan'+(min?' min':''));const [c,t,why]=VERD[P.state],idx=sym.startsWith('^');
   const ck=(ok,s)=>`<div class="ck"><span style="color:${ok===true?'#4fd1b5':ok===false?'#ff7a86':'#787b86'}">${ok===true?'✓':ok===false?'✗':'·'}</span> ${s}</div>`;
-  let H=`<div class="pv"><span class="pill" style="background:${c}2e;color:${c}">${t}</span> <span class="mut">${why}${P.forming?` Current ${tf} bar is still open: judged on closed bars.`:''}</span><button class="tb" id="planMin" title="Show or hide the details">${ST.prefs.planMin?'▴ Details':'▾ Hide'}</button></div>`;
-  if(!ST.prefs.planMin){H+=`<div class="pg"><div><h5>1 · Higher timeframe first</h5>${P.htf.length?P.htf.map(x=>`<div class="ck">${x.tf}: <b style="color:${BIAS[x.bias][0]}">${BIAS[x.bias][1]}</b> <span class="mut">${x.last}</span></div>`).join(''):'<div class="ck mut">This is the highest timeframe.</div>'}
+  let H=`<div class="pv"><span class="pill" style="background:${c}2e;color:${c}">${t}</span> <span class="mut">${why}${P.forming?` Current ${tf} bar is still open: judged on closed bars.`:''}</span><button class="tb" id="planMin" title="Show or hide the details">${min?'▴ Details':'▾ Hide'}</button></div>`;
+  if(!min){H+=`<div class="pg"><div><h5>1 · Higher timeframe first</h5>${P.htf.length?P.htf.map(x=>`<div class="ck">${x.tf}: <b style="color:${BIAS[x.bias][0]}">${BIAS[x.bias][1]}</b> <span class="mut">${x.last}</span></div>`).join(''):'<div class="ck mut">This is the highest timeframe.</div>'}
      ${P.mixed?'<div class="ck mut">Timeframes do not fully agree: be selective.</div>':''}</div><div><h5>2 · Confirmation at the edge</h5>`;
     if(P.sup){H+=ck(P.touched,`Touched support ${fmt(P.sup.lo)}–${fmt(P.sup.hi)} in the last 5 bars`)+ck(P.touched?P.candle:null,'Bullish rejection candle')+ck(P.touched?P.back:null,'Closed back above the zone')
       +ck(P.touched&&P.volx!=null?(P.volx>=1?true:null):null,`Volume ${P.touched&&P.volx!=null?P.volx.toFixed(1)+'× average':'–'} <span class="mut">(a plus, not required)</span>`);
@@ -323,7 +334,7 @@ function planStrip(P,amt){const d=el('div','plan'+(ST.prefs.planMin?' min':''));
         <div class="ck">Reward : risk <b style="color:${P.rr>=1.5?'#4fd1b5':'#ff7a86'}">${P.rr.toFixed(1)}</b>${idx?'':` · ${q} share${q>1?'s':''} (₹${fmt(q*P.entry,0)}) risks <b>₹${fmt(q*R,0)}</b>`}</div>`;}
     else H+='<div class="ck mut">No support zone found below price.</div></div><div><h5>3 · Risk to invalidation</h5><div class="ck mut">Needs a support zone.</div>';
     H+='</div></div>';}
-  d.innerHTML=H;d.querySelector('#planMin').onclick=()=>{ST.prefs.planMin=!ST.prefs.planMin;save();drawChart();};return d;}
+  d.innerHTML=H;d.querySelector('#planMin').onclick=()=>{ST.prefs.planMin=!min;save();drawChart();};return d;}
 function legend(b,i){if(i<0||i>=b.length)i=b.length-1;const k=b[i],prev=i?b[i-1].close:k.open,ch=(k.close/prev-1)*100,col=ch>=0?'up':'dn';
   const q=Q[sym]||{};
   charts.forEach((P,n)=>{let h='';
@@ -567,6 +578,7 @@ async function liveStart(){try{BRK=await api('/api/broker');}catch(e){return;}li
 
 // ============================================================================ boot
 TFS.forEach(t=>{const b=el('button','tb'+(t===tf?' on':''),t);b.dataset.tf=t;b.onclick=()=>{tf=t;ST.prefs.tf=t;save();document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===t));drawChart();};$('#tfs').append(b);});
+$('#srBtn').onclick=()=>{ST.prefs.sr=SRM[(SRM.indexOf(srMode())+1)%3];save();srLook();drawChart();};
 $('#listBtn').onclick=()=>$('#tree').classList.toggle('hidden');
 $('#newFolder').onclick=()=>{const n=prompt('New folder name');if(n){ST.folders.push({name:n,lists:[{name:'Watchlist',items:[]}]});ST.active=[ST.folders.length-1,0];changed();$('#tree').classList.remove('hidden');}};
 $('#newList').onclick=()=>{const n=prompt('New watchlist name');if(n){const f=ST.folders[ST.active[0]];f.lists.push({name:n,items:[]});ST.active=[ST.active[0],f.lists.length-1];changed();}};

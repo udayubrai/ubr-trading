@@ -170,3 +170,9 @@ InvestRight does not list stay on Yahoo. A live price more than 25% away from Ya
 
 `investright.py` can only finish a login, read prices and read holdings; it has no order code. The key, secret and
 day token are kept in `%LOCALAPPDATA%\UBRDesk`, outside this folder. The day token is a login: do not share that folder.
+
+## Support and resistance on the chart: Simple, Detailed, Off
+
+The **Levels** button above the chart switches between three views. **Simple** (default) shows only the zone the price
+is in, the nearest support, the nearest resistance and, when price is at support, the "wrong below" level.
+**Detailed** adds every zone, market structure, supply and demand, volume profile and anchored VWAP. The levels are the same in both.

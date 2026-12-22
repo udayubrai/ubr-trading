@@ -177,7 +177,23 @@ const SR = (() => {
                           {zOrder: () => 'top', renderer: () => ({draw: t => t.useMediaCoordinateSpace(s => this.front(s.context, s.mediaSize))})}]; }
     x(i) { return this.c.timeScale().logicalToCoordinate(i); }
     y(p) { return this.s.priceToCoordinate(p); }
+    simple(g, m, top) {                                   // soft bands beside the latest bars, one short label each
+      const x = Math.max(0, this.x(Math.max(0, this.b.length - 70)) ?? 0), f = v => v.toLocaleString('en-IN', {maximumFractionDigits: v < 100 ? 1 : 0});
+      const tags = [], NAME = {S: 'Support', R: 'Resistance', IN: 'In this zone', X: 'Wrong below'}, COL = {S: '#4fd1b5', R: '#ff7a86', IN: '#f7a21b', X: '#f23645'};
+      this.d.simple.forEach(z => {
+        const y1 = this.y(z.hi), y2 = this.y(z.lo); if (y1 == null || y2 == null || y2 < 0 || y1 > m.height) return;
+        if (!top) { if (z.side === 'X') return; const c = z.side === 'S' ? '8,153,129' : z.side === 'R' ? '242,54,69' : '247,162,27'; g.fillStyle = `rgba(${c},.16)`; g.fillRect(x, y1, m.width - x, Math.max(3, y2 - y1)); return; }
+        tags.push({y: (y1 + y2) / 2, t: `${NAME[z.side]} ${f(z.lo)}${z.hi > z.lo ? '–' + f(z.hi) : ''}`, c: COL[z.side]});
+      });
+      if (!top || !tags.length) return;
+      tags.sort((a, b) => a.y - b.y);                      // top to bottom, at least 15px apart, inside the pane
+      tags.forEach((a, k) => { a.y = Math.max(a.y, k ? tags[k - 1].y + 15 : 9); });
+      for (let k = tags.length - 1; k >= 0; k--) tags[k].y = Math.min(tags[k].y, k === tags.length - 1 ? m.height - 9 : tags[k + 1].y - 15);
+      g.font = "600 11px 'Trebuchet MS',sans-serif"; g.textBaseline = 'middle'; g.textAlign = 'right';
+      tags.forEach(a => { const w = g.measureText(a.t).width; g.fillStyle = 'rgba(19,23,34,.7)'; g.fillRect(m.width - w - 12, a.y - 7, w + 8, 14); g.fillStyle = a.c; g.fillText(a.t, m.width - 8, a.y); });
+    }
     back(g, m) {
+      if (this.d.simple) return this.simple(g, m, false);
       const {zones: Z = [], order = [], prof} = this.d;
       const box = (i, lo, hi, fill, line, dash) => {
         const y1 = this.y(hi), y2 = this.y(lo), x = Math.max(0, this.x(i) ?? 0); if (y1 == null || y2 == null || y2 < 0 || y1 > m.height) return;
@@ -192,6 +208,7 @@ const SR = (() => {
       Z.forEach(z => { const c = z.side === 'S' ? '8,153,129' : z.side === 'R' ? '242,54,69' : '247,162,27'; box(z.from, z.lo, z.hi, `rgba(${c},${.09 + .05 * z.stars})`, `rgba(${c},.55)`); });
     }
     front(g, m) {
+      if (this.d.simple) return this.simple(g, m, true);
       const {zones: Z = [], order = [], st} = this.d; g.font = "600 11px 'Trebuchet MS',sans-serif"; g.textBaseline = 'middle';
       const used = [], tag = (txt, y, col) => {
         if (y == null || y < 8 || y > m.height - 8 || used.some(u => Math.abs(u - y) < 13)) return; used.push(y);
