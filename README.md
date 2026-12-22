@@ -156,11 +156,13 @@ set the `PY` environment variable to use another Python.
 
 ## Live prices from HDFC Securities InvestRight (optional, read only)
 
-Press **Live prices** at the top of UBR Desk and follow the three steps:
+Press **Live prices** at the top of UBR Desk and follow the steps:
 
-1. Sign in at https://developer.hdfcsec.com/ and create an app. Redirect / callback URL: `http://127.0.0.1:8765/investright/callback`
+1. Sign in at https://developer.hdfcsec.com/ and create an app, then activate it under My Apps.
+   HDFC refuses local addresses, so the redirect URL must be a public https page of your own. It also asks for your public IP.
 2. **Open the key file**, paste the API key and secret, save and close.
 3. **Log in to InvestRight** on HDFC's own page, once each trading day.
+4. You land on your redirect page: copy its whole address, paste it into the panel and press **Finish login** (within 15 minutes).
 
 Prices for the open list refresh every 5 seconds while the market is open. Chart history, indices and any stock
 InvestRight does not list stay on Yahoo. A live price more than 25% away from Yahoo's last price is not shown.

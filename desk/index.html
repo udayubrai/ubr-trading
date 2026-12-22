@@ -542,20 +542,20 @@ async function liveTick(force){if(liveBusy||!BRK.connected||document.hidden||!(f
   }catch(e){liveErr=e.message;try{BRK=await api('/api/broker');}catch(_){}}
   liveBusy=false;liveLook();}
 setInterval(liveTick,5000);
-function liveBox(msg){const b=$('#liveBox'),cb='http://127.0.0.1:8765/investright/callback';b.classList.remove('hidden');
+function liveBox(msg){const b=$('#liveBox');b.classList.remove('hidden');
   b.innerHTML=`<div class="lb"><button class="tb" id="lbX" style="float:right">✕</button><h3>Live prices from InvestRight</h3>
    <p class="mut">Read-only: this app can see prices and holdings. It cannot place orders, and it never sees your password or OTP.</p>
    ${msg||liveErr||BRK.error?`<p class="lbm">${esc(msg||liveErr||BRK.error)}</p>`:''}
    ${BRK.connected?`<p>✅ Connected until <b>${esc(BRK.until)}</b>. Prices refresh every 5 seconds while the market is open.</p>
      <button class="btn2" id="lbSync">Update my holdings from InvestRight</button> <button class="btn2" id="lbOut">Disconnect</button>`:
-   `<ol><li>Sign in at <a href="https://developer.hdfcsec.com/" target="_blank" rel="noreferrer">developer.hdfcsec.com</a> and create an app. For its redirect / callback URL use:<br><code>${cb}</code></li>
+   `<ol><li>Sign in at <a href="https://developer.hdfcsec.com/" target="_blank" rel="noreferrer">developer.hdfcsec.com</a> and create an app, then activate it under My Apps. HDFC refuses local addresses, so its redirect URL must be a public https page of your own.</li>
      <li><button class="btn2" id="lbKeys">Open the key file</button> Paste the API key and secret, save and close. ${BRK.keys?'✅ Keys found':'<span class="mut">No keys yet</span>'}</li>
-     <li><button class="btn2" id="lbIn" ${BRK.keys?'':'disabled'}>Log in to InvestRight</button> <span class="mut">Once each trading day.</span></li></ol>
-     <details><summary>The login page did not bring me back here</summary><p class="mut">Copy the whole address of the page you landed on and paste it here.</p><input id="lbT" type="password" autocomplete="off" placeholder="address with request_token"> <button class="btn2" id="lbTok">Finish login</button></details>`}</div>`;
+     <li><button class="btn2" id="lbIn" ${BRK.keys?'':'disabled'}>Log in to InvestRight</button> <span class="mut">Opens in a new tab. Once each trading day.</span></li>
+     <li>After signing in you land on your redirect page. Copy its <b>whole address</b> and paste it here within 15 minutes:<br><input id="lbT" type="password" autocomplete="off" placeholder="address with request_token"> <button class="btn2" id="lbTok">Finish login</button></li></ol>`}</div>`;
   $('#lbX').onclick=()=>{b.classList.add('hidden');b.innerHTML='';};
   const on=(i,f)=>{const x=$(i);if(x)x.onclick=async()=>{x.disabled=true;try{await f();}catch(e){liveBox(e.message);}x.disabled=false;};};
   on('#lbKeys',async()=>{await post('/api/broker/keys');const w=setInterval(async()=>{if(b.classList.contains('hidden')||BRK.connected){clearInterval(w);return;}const s=await api('/api/broker');if(s.keys!==BRK.keys){BRK=s;clearInterval(w);liveBox();}},2000);});
-  on('#lbIn',async()=>{location.href='/investright/login';});
+  on('#lbIn',async()=>{window.open('/investright/login','_blank','noopener');});
   on('#lbTok',async()=>{BRK=await post('/api/broker/token',{text:$('#lbT').value});liveErr='';liveBox();liveTick(true);});
   on('#lbOut',async()=>{BRK=await post('/api/broker/logout');liveErr='';liveLook();liveBox();loadQuotes(true);});
   on('#lbSync',async()=>{const r=await post('/api/broker/sync');const p=ST.prefs,a=ST.active;ST=await api('/api/store');ST.prefs=p;renderSide();await loadQuotes();if(view==='table')renderTable();
