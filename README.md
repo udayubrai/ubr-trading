@@ -13,10 +13,15 @@ it runs in the background, so the small window closes by itself. **⏻ Stop app*
   move or delete folders and lists. Add stocks with the box under it (NSE, BSE `CFF.BO`, indices `^NSEI`).
 * **Charts:** candles, volume, timeframes 1h, 4h, 1D, 1W, 1M. **ƒx Indicators:** SMA ×3, EMA ×2, Bollinger Bands,
   Supertrend, VWAP (intraday), 52W high + add levels, RSI, MACD, Stochastic, ATR, ADX/DMI, each with editable settings.
+* **Support & resistance** (`desk/sr.js`, on by default, under ƒx Indicators): zones from clustered swing highs/lows of this
+  timeframe plus the next one up (★ = strength); structure (HH/HL/LH/LL, BOS, CHoCH, demand/supply zones); volume profile
+  (POC, value area) and VWAP anchored to the major low and high. The strip under the chart applies three rules in order:
+  higher timeframe first, wait for a confirming close at the edge, then risk measured to the invalidation level.
+  Judged on closed bars only. It is a chart-reading aid: not backtested, and separate from the Accumulator's rules.
 * **Tracking:** the list shows 1D/1W/1M/3M/1Y change; **📋 Tracker table** shows every stock in the list with returns,
   *since added* (price recorded when you add a stock), RSI, distance from SMA 50/200 and the 52-week high, volume
   spike and a 60-day sparkline, sortable. Start typing anywhere to jump to a symbol; ↑/↓ move through the list.
-* Saved in `desk_data.json` (never committed). Prices: Yahoo Finance, refreshed once a day (⟳ to reload).
+* Saved in `desk_data.json` (never committed). Prices: Yahoo Finance, refetched about every 3 hours in the session and again after the close (⟳ to reload).
 
 Two systems. **Start with the Quality Accumulator** (small buys, long holding, add on dips).
 The Momentum Rotation further down is for a lump sum.

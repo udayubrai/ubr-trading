@@ -100,6 +100,10 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
 .wl .f{font-size:11px;color:var(--mut)}.wl .n{font-size:15px;color:#fff;font-weight:600;margin:2px 0 6px}
 .wl .m{display:flex;gap:10px;font-size:12px;color:var(--mut)}.wl .m b{color:var(--txt)}
 #offline{position:fixed;top:0;left:0;right:0;z-index:99;background:#f23645;color:#fff;padding:11px 16px;text-align:center;font-size:14px}#offline.hidden{display:none}
+.plan{flex:0 0 auto;order:99;background:var(--panel);border-top:1px solid var(--bd);padding:7px 12px 9px;font-size:12px;overflow:auto;max-height:46%}
+.pv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pv .tb{margin-left:auto;font-size:11px;padding:3px 7px}.pg{display:grid;grid-template-columns:.8fr 1.1fr 1.2fr;gap:18px;margin-top:5px}
+.pg h5{margin:0 0 3px;font-size:11px;color:var(--mut);font-weight:600}.ck{line-height:1.55}
+@media (max-width:900px){.pg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -143,6 +147,7 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
 <div id="indMenu" class="menu hidden"></div>
 <div id="searchBox" class="menu hidden"><input id="sIn" placeholder="Symbol or company name" autocomplete="off"><div id="sSug" class="sug"></div></div>
 
+<script src="/sr.js"></script>
 <script>
 // ============================================================================ state & storage
 const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
@@ -158,6 +163,10 @@ const CAT=[ // the indicator catalog: overlays on price, or their own pane
  {id:'st',name:'Supertrend',kind:'over',p:{len:10,mult:3},color:'#089981',on:false},
  {id:'vwap',name:'VWAP (intraday, daily reset)',kind:'over',p:{},color:'#ffeb3b',on:false},
  {id:'hi52',name:'52W High + add levels −10/−20/−30%',kind:'over',p:{},color:'#2962ff',on:false},
+ {id:'srz',name:'Support / resistance zones (min touches, zones per side)',kind:'sr',p:{touches:2,show:3},color:'#089981',on:true},
+ {id:'struct',name:'Market structure: HH/HL, BOS/CHoCH, demand & supply',kind:'sr',p:{},color:'#26c6da',on:true},
+ {id:'dyn',name:'Volume profile + anchored VWAP (bars)',kind:'sr',p:{bars:250},color:'#ffc107',on:true},
+ {id:'plan',name:'Plan: higher TF → confirmation → risk (₹ per buy)',kind:'sr',p:{amount:5000},color:'#f7a21b',on:true},
  {id:'vol',name:'Volume',kind:'vol',p:{ma:20},color:'#787b86',on:true},
  {id:'rsi',name:'RSI',kind:'pane',p:{len:14},color:'#7e57c2',on:true},
  {id:'macd',name:'MACD',kind:'pane',p:{fast:12,slow:26,sig:9},color:'#2962ff',on:false},
@@ -211,18 +220,22 @@ const TV={layout:{background:{type:'solid',color:'#131722'},textColor:'#d1d4dc',
   rightPriceScale:{borderColor:'#2a2e39',minimumWidth:84},timeScale:{borderColor:'#2a2e39',rightOffset:8,barSpacing:7}};
 function destroy(){charts.forEach(c=>c.chart.remove());charts=[];$('#panes').innerHTML='';}
 async function getBars(t,f){const k=t+'|'+f;if(!BARS[k]){status('loading '+short(t)+' '+f+'…');const d=await api(`/api/bars?t=${encodeURIComponent(t)}&tf=${f}`);
-  BARS[k]=d.bars.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4],volume:x[5]}));status('');}return BARS[k];}
+  BARS[k]=d.bars.map(x=>({time:x[0],open:x[1],high:x[2],low:x[3],close:x[4],volume:x[5]}));BARS[k].forming=d.forming;status('');}return BARS[k];}
 const line=(c,v,b,o)=>{const s=c.addLineSeries({lineWidth:1,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,...o});
   s.setData(v.map((x,i)=>x==null?{time:b[i].time}:{time:b[i].time,value:+x.toFixed(4)}));return s;};
 let drawTok=0;
-async function drawChart(){if(view!=='chart')return;
+async function drawChart(){
   if(view!=='chart'||!sym)return;const tok=++drawTok;
   let b;try{b=await getBars(sym,tf);}catch(e){destroy();$('#panes').innerHTML=`<div class="empty">Could not load ${short(sym)} (${tf}): ${e.message}</div>`;return;}
+  const srOn={};['srz','struct','dyn','plan'].forEach(k=>srOn[k]=ind(k));let hb=null,tops=[];
+  if(b.length>40&&Object.values(srOn).some(x=>x.on)){const need=[...new Set([SR.HTF[tf],...SR.TOP[tf]].filter(Boolean))];
+    const got=await Promise.all(need.map(f=>getBars(sym,f).catch(()=>[])));const G=Object.fromEntries(need.map((f,i)=>[f,got[i]]));hb=G[SR.HTF[tf]];tops=SR.TOP[tf].map(f=>({tf:f,b:G[f]}));}
   if(tok!==drawTok)return;
   destroy();
   if(!b.length){$('#panes').innerHTML=`<div class="empty">No ${tf} data for ${short(sym)} on Yahoo Finance.${tf.endsWith('h')?' Hourly bars exist only for the last ~2 years and not for every stock.':''}</div>`;return;}
   const intraday=tf.endsWith('h'),C=b.map(x=>x.close),panes=CAT.filter(c=>c.kind==='pane').map(c=>ind(c.id)).filter(x=>x.on);
-  const host=$('#panes');const mk=(h,isLast)=>{const d=el('div','pane');d.style.flex=h;host.append(d);const lg=el('div','leg');d.append(lg);
+  const sr=b.length>40?calcSR(b,srOn,hb,tops):null;
+  const host=$('#panes');if(sr&&srOn.plan.on)host.append(planStrip(sr.P,srOn.plan.p.amount));const mk=(h,isLast)=>{const d=el('div','pane');d.style.flex=h;host.append(d);const lg=el('div','leg');d.append(lg);
     const c=LightweightCharts.createChart(d,{...TV,autoSize:true,timeScale:{...TV.timeScale,timeVisible:intraday,secondsVisible:false,visible:isLast}});return {chart:c,leg:lg,div:d,legend:[]};};
   const main=mk(panes.length?'1 1 66%':'1 1 100%',!panes.length);charts.push(main);
   const cs=main.chart.addCandlestickSeries({upColor:'#089981',downColor:'#f23645',borderUpColor:'#089981',borderDownColor:'#f23645',wickUpColor:'#089981',wickDownColor:'#f23645'});
@@ -249,6 +262,8 @@ async function drawChart(){if(view!=='chart')return;
       line(main.chart,hi,b,{color:'#2962ff'});[[.1,'#26c6da'],[.2,'#ab47bc'],[.3,'#ef5350']].forEach(([L,c])=>line(main.chart,hi.map(x=>x==null?null:x*(1-L)),b,{color:c,lineStyle:2}));
       main.legend.push({id:o.id,name:'52W High',color:'#2962ff',vals:[hi]});}
   }
+  main.chart.applyOptions({localization:{priceFormatter:p=>p<0?'':p.toFixed(2)}});
+  if(sr)drawSR(b,main,cs,srOn,sr);
   panes.forEach((p,k)=>{const P=mk('0 0 '+(panes.length>2?'17%':'22%'),k===panes.length-1);charts.push(P);let s;
     if(p.id==='rsi'){const r=rsi(C,p.p.len);s=line(P.chart,r,b,{color:p.color,lineWidth:2});[70,50,30].forEach(y=>s.createPriceLine({price:y,color:'#787b86',lineWidth:1,lineStyle:2,axisLabelVisible:false}));
       s.applyOptions({autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});P.legend.push({id:p.id,name:`RSI ${p.p.len}`,color:p.color,vals:[r]});}
@@ -269,6 +284,41 @@ async function drawChart(){if(view!=='chart')return;
   legend(b,-1);
   const show={'1h':200,'4h':150,'1D':260,'1W':160,'1M':120}[tf];const setR=()=>main.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,b.length-show),to:b.length+8});setR();requestAnimationFrame(()=>requestAnimationFrame(setR));
 }
+// ---- support & resistance (maths in sr.js)
+function calcSR(b,on,hb,tops){const cb=SR.closed(b),Z=SR.zones(cb,tf,hb,{touches:on.srz.p.touches,show:on.srz.p.show});
+  // which side of a zone we are on follows the live price
+  const px=b[b.length-1].close;Z.forEach(z=>{z.side=px>z.hi?'S':px<z.lo?'R':'IN';});return {cb,Z,P:SR.plan(b,Z,tops)};}
+function drawSR(b,main,cs,on,{cb,Z,P}){const d={};
+  if(on.srz.on){d.zones=Z;main.legend.push({id:'srz',name:`S/R zones: ${Z.filter(z=>z.side==='S').length} support, ${Z.filter(z=>z.side==='R').length} resistance`,color:'#4fd1b5',vals:[]});}
+  if(on.struct.on){d.st=SR.structure(cb,SR.K[tf]);d.order=SR.orderZones(cb,d.st);
+    main.legend.push({id:'struct',name:`Structure ${tf}: ${BIAS[d.st.bias][1]}${d.st.last?' ('+d.st.last+')':''}`,color:BIAS[d.st.bias][0],vals:[]});}
+  if(on.dyn.on){const n=Math.min(on.dyn.p.bars,b.length),pr=SR.profile(b,n);d.prof=pr;
+    if(pr){const L=(p,t,c,s)=>cs.createPriceLine({price:p,color:c,lineWidth:1,lineStyle:s,axisLabelVisible:true,title:t});L(pr.poc,'POC','#ffc107',0);L(pr.vah,'VAH','rgba(255,193,7,.55)',2);L(pr.val,'VAL','rgba(255,193,7,.55)',2);
+      const a=SR.anchors(b,n),q=[];[[a.low,'#80deea'],[a.high,'#ffab91']].forEach(([i,c])=>{if(b.length-i<4){q.push(b.map(()=>null));return;}const v=SR.avwap(b,i);q.push(v);
+        line(main.chart,v,b,{color:c,lineWidth:2,lineStyle:0,lastValueVisible:false,autoscaleInfoProvider:()=>null});});
+      main.legend.push({id:'dyn',name:'VWAP from low · high',color:'#80deea',vals:q});}}
+  cs.attachPrimitive(new SR.Layer(b,d));
+  if(on.plan.on){if(P.sup){const L=(p,t,c,s)=>cs.createPriceLine({price:p,color:c,lineWidth:s===0?2:1,lineStyle:s,axisLabelVisible:true,title:t});
+    L(P.inval,'Invalidation','#f23645',0);if(['confirmed','edge','poor'].includes(P.state)){L(P.entry,P.confirmed?'Price now':'Edge','#d1d4dc',2);L(P.t1,P.open?'2R':'Target 1','#089981',2);}}}}
+const BIAS={up:['#4fd1b5','▲ Up'],down:['#ff7a86','▼ Down'],range:['#f7a21b','◆ Sideways / turning']};
+const VERD={confirmed:['#089981','CONFIRMED AT SUPPORT','Held the zone and closed back above it.'],poor:['#f7a21b','CONFIRMED, BUT REWARD TOO SMALL','Resistance is too close for the risk.'],
+  edge:['#f7a21b','AT THE EDGE: WAIT','Price is at support. No confirming close yet.'],mid:['#787b86','MID-RANGE: WAIT','Price is between zones. Let it come to an edge.'],
+  late:['#787b86','LATE','It has already moved away from support. Risk is now wide.'],against:['#f23645','HIGHER TIMEFRAME IS DOWN: STAND ASIDE','Support is less reliable against the bigger trend.'],
+  broken:['#f23645','SUPPORT JUST BROKE','A close went through a zone. It may now act as resistance.'],failing:['#f23645','BELOW INVALIDATION','Price is under the level where the idea is wrong.'],thin:['#787b86','TOO LITTLE MOVEMENT','This stock barely trades or moves, so levels and risk would mean nothing.'],none:['#787b86','NO SUPPORT ZONE BELOW','Nothing to anchor risk to on this timeframe.']};
+function planStrip(P,amt){const d=el('div','plan'+(ST.prefs.planMin?' min':''));const [c,t,why]=VERD[P.state],idx=sym.startsWith('^');
+  const ck=(ok,s)=>`<div class="ck"><span style="color:${ok===true?'#4fd1b5':ok===false?'#ff7a86':'#787b86'}">${ok===true?'✓':ok===false?'✗':'·'}</span> ${s}</div>`;
+  let H=`<div class="pv"><span class="pill" style="background:${c}2e;color:${c}">${t}</span> <span class="mut">${why}${P.forming?` Current ${tf} bar is still open: judged on closed bars.`:''}</span><button class="tb" id="planMin" title="Show or hide the details">${ST.prefs.planMin?'▴ Details':'▾ Hide'}</button></div>`;
+  if(!ST.prefs.planMin){H+=`<div class="pg"><div><h5>1 · Higher timeframe first</h5>${P.htf.length?P.htf.map(x=>`<div class="ck">${x.tf}: <b style="color:${BIAS[x.bias][0]}">${BIAS[x.bias][1]}</b> <span class="mut">${x.last}</span></div>`).join(''):'<div class="ck mut">This is the highest timeframe.</div>'}
+     ${P.mixed?'<div class="ck mut">Timeframes do not fully agree: be selective.</div>':''}</div><div><h5>2 · Confirmation at the edge</h5>`;
+    if(P.sup){H+=ck(P.touched,`Touched support ${fmt(P.sup.lo)}–${fmt(P.sup.hi)} in the last 5 bars`)+ck(P.touched?P.candle:null,'Bullish rejection candle')+ck(P.touched?P.back:null,'Closed back above the zone')
+      +ck(P.touched&&P.volx!=null?(P.volx>=1?true:null):null,`Volume ${P.touched&&P.volx!=null?P.volx.toFixed(1)+'× average':'–'} <span class="mut">(a plus, not required)</span>`);
+      const q=Math.max(1,Math.floor(amt/P.entry)),R=P.risk;
+      H+=`</div><div><h5>3 · Risk to invalidation</h5><div class="ck">${P.confirmed?'From price now':'If it holds the edge at'} <b>${fmt(P.entry)}</b></div><div class="ck">Wrong below <b style="color:#ff7a86">${fmt(P.inval)}</b> <span class="mut">(−${(R/P.entry*100).toFixed(1)}%)</span></div>
+        <div class="ck">${P.open?'No resistance above; 2R is':'Next resistance'} <b style="color:#4fd1b5">${fmt(P.t1)}</b> <span class="mut">(+${((P.t1/P.entry-1)*100).toFixed(1)}%)</span></div>
+        <div class="ck">Reward : risk <b style="color:${P.rr>=1.5?'#4fd1b5':'#ff7a86'}">${P.rr.toFixed(1)}</b>${idx?'':` · ${q} share${q>1?'s':''} (₹${fmt(q*P.entry,0)}) risks <b>₹${fmt(q*R,0)}</b>`}</div>`;}
+    else H+='<div class="ck mut">No support zone found below price.</div></div><div><h5>3 · Risk to invalidation</h5><div class="ck mut">Needs a support zone.</div>';
+    H+='</div></div>';}
+  d.innerHTML=H;d.querySelector('#planMin').onclick=()=>{ST.prefs.planMin=!ST.prefs.planMin;save();drawChart();};return d;}
 function legend(b,i){if(i<0||i>=b.length)i=b.length-1;const k=b[i],prev=i?b[i-1].close:k.open,ch=(k.close/prev-1)*100,col=ch>=0?'up':'dn';
   const q=Q[sym]||{};
   charts.forEach((P,n)=>{let h='';
@@ -354,7 +404,7 @@ document.addEventListener('keydown',e=>{const tag=document.activeElement.tagName
 
 // ============================================================================ indicators menu
 function renderIndMenu(){const m=$('#indMenu');m.innerHTML='';
-  [['over','On the price chart'],['vol','Volume'],['pane','Separate panes']].forEach(([k,title])=>{m.append(el('h4','',title));
+  [['sr','Support & resistance'],['over','On the price chart'],['vol','Volume'],['pane','Separate panes']].forEach(([k,title])=>{m.append(el('h4','',title));
     CAT.filter(c=>c.kind===k).forEach(c=>{const s=ind(c.id);const r=el('div','ind');
       const lab=el('label','',`<input type="checkbox" ${s.on?'checked':''}> <span class="sw" style="background:${s.color}"></span> ${c.name}`);
       lab.querySelector('input').onchange=e=>{setInd(c.id,{on:e.target.checked});drawChart();};r.append(lab);

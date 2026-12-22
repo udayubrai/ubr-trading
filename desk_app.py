@@ -21,6 +21,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from data import slot
+
 ROOT = Path(__file__).parent
 WEB = ROOT / "desk"
 STORE = ROOT / "desk_data.json"
@@ -95,9 +97,30 @@ def _clean(df) -> pd.DataFrame:
     return df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
 
 
+def _remember(kind: str, key: str, t: str, df: pd.DataFrame):
+    """Save bars to disk and drop this ticker's older copies."""
+    name = t.replace("^", "_")
+    for old in CACHE.glob(f"{kind}_*.pkl"):
+        if old.name.split("_", 2)[2] == f"{name}.pkl":
+            old.unlink(missing_ok=True)
+    (CACHE / f"{kind}_{key}_{name}.pkl").write_bytes(pickle.dumps(df))
+
+
+def forming(last: pd.Timestamp, tf: str) -> bool:
+    """Is the last bar still being built? (its low/high/close can change, so it can't confirm anything)"""
+    n = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
+    done, today = slot()[-1] in "yz", n.normalize()
+    if tf == "1W":
+        return last.to_period("W-SUN") == n.to_period("W-SUN") and not (n.weekday() > 4 or (n.weekday() == 4 and done))
+    if tf == "1M":
+        nxt = today + pd.offsets.BDay(1)
+        return last.to_period("M") == n.to_period("M") and not (nxt.month != n.month and (done or n.weekday() > 4))
+    return last.normalize() == today and not done
+
+
 def daily(tickers: list[str]) -> dict:
-    """10 years of daily bars per ticker, cached in memory and on disk for the day."""
-    today = date.today().isoformat()
+    """10 years of daily bars per ticker, cached in memory and on disk (refreshed after the close)."""
+    today = slot()
     out, need = {}, []
     for t in tickers:
         k = ("d", t, today)
@@ -123,12 +146,12 @@ def daily(tickers: list[str]) -> dict:
             out[t] = df
             if len(df):                                 # don't remember failures, so a retry can succeed
                 MEM[("d", t, today)] = df
-                (CACHE / f"d_{today}_{t.replace('^', '_')}.pkl").write_bytes(pickle.dumps(df))
+                _remember("d", today, t, df)
     return out
 
 
 def hourly(t: str) -> pd.DataFrame:
-    today = date.today().isoformat()
+    today = slot(live=True)
     k = ("h", t, today)
     f = CACHE / f"h_{today}_{t.replace('^', '_')}.pkl"
     if k in MEM:
@@ -144,7 +167,7 @@ def hourly(t: str) -> pd.DataFrame:
         df.index = df.index.tz_convert("Asia/Kolkata").tz_localize(None)
     if len(df):
         MEM[k] = df
-        f.write_bytes(pickle.dumps(df))
+        _remember("h", today, t, df)
     return df
 
 
@@ -165,14 +188,14 @@ def bars(t: str, tf: str) -> dict:
             df = df.groupby(key).agg(Open=("Open", "first"), High=("High", "max"), Low=("Low", "min"),
                                      Close=("Close", "last"), Volume=("Volume", "sum"), _t=("Open", lambda s: s.index[0]))
             df = df.set_index("_t")
-        return dict(t=t, tf=tf, intraday=True, bars=_rows(df, True))
+        return dict(t=t, tf=tf, intraday=True, forming=bool(len(df)) and forming(df.index[-1], tf), bars=_rows(df, True))
     df = daily([t])[t]
     if len(df) and tf in ("1W", "1M"):
         key = df.index.to_period("W-SUN" if tf == "1W" else "M")
         df = df.groupby(key).agg(Open=("Open", "first"), High=("High", "max"), Low=("Low", "min"),
                                  Close=("Close", "last"), Volume=("Volume", "sum"), _t=("Open", lambda s: s.index[0]))
         df = df.set_index("_t")
-    return dict(t=t, tf=tf, intraday=False, bars=_rows(df, False))
+    return dict(t=t, tf=tf, intraday=False, forming=bool(len(df)) and forming(df.index[-1], tf), bars=_rows(df, False))
 
 
 def _rsi(c: pd.Series, n=14) -> float:

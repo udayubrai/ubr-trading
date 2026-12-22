@@ -17,10 +17,19 @@ def _today() -> str:
     return date.today().isoformat()
 
 
+def slot(live: bool = False) -> str:
+    """Cache period for prices. A new one starts before the open, about every 3 hours in the session (every hour with
+    live=True), at the close (15:31 IST) and at 16:15, so prices saved earlier in the day are never used after the close."""
+    n = pd.Timestamp.now(tz="Asia/Kolkata")
+    m = n.hour * 60 + n.minute
+    part = "z" if m >= 975 else "y" if m >= 931 else "a" if m < 555 else f"m{n.hour if live else n.hour // 3}"
+    return f"{n:%Y-%m-%d}{part}"
+
+
 def get_prices(tickers: list[str], period: str = "3y", refresh: bool = False) -> dict[str, pd.DataFrame]:
-    """Returns {ticker: OHLCV DataFrame}. Cached for the current day."""
+    """Returns {ticker: OHLCV DataFrame}. Cached for the current slot()."""
     digest = hashlib.md5(",".join(sorted(tickers)).encode()).hexdigest()[:10]
-    key = CACHE / f"prices_{_today()}_{period}_{digest}.pkl"
+    key = CACHE / f"prices_{slot()}_{period}_{digest}.pkl"
     if key.exists() and not refresh:
         return pickle.loads(key.read_bytes())
 
@@ -79,7 +88,7 @@ def get_hourly(tickers: list[str], period: str = "6mo", refresh: bool = False) -
     if not tickers:
         return {}
     digest = hashlib.md5(",".join(tickers).encode()).hexdigest()[:10]
-    key = CACHE / f"hourly_{_today()}_{period}_{digest}.pkl"
+    key = CACHE / f"hourly_{slot(True)}_{period}_{digest}.pkl"
     if key.exists() and not refresh:
         return pickle.loads(key.read_bytes())
     out = {}
