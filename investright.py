@@ -17,6 +17,7 @@ import csv
 import io
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -283,6 +284,7 @@ def holdings() -> tuple[list[dict], list[str]]:
     """([{'sym','ex','qty','price'}], names that could not be matched). Lots of one stock are merged."""
     rows = _call("GET", "/portfolio/holdings").get("data") or []
     sec, out, miss = codes()["sec"], {}, []
+    by_no = {(ex, no): sy for (ex, sy), no in codes()["tok"].items()}
     for r in rows:
         try:
             q, p = int(float(r["quantity"])), float(r["average_price"])
@@ -291,7 +293,9 @@ def holdings() -> tuple[list[dict], list[str]]:
         if q <= 0:
             continue
         b = _base(r.get("security_id") or "")
-        m = sec.get(b) or {ex: b for ex in ("NSE", "BSE") if (ex, b) in codes()["tok"]}
+        n = re.fullmatch(r"(NSE|BSE)\D*(\d+)", str(r.get("instrument_token") or ""))      # NSEENL1964 = NSE code 1964: exact
+        sy = by_no.get((n[1], n[2])) if n else None
+        m = {n[1]: sy} if sy else sec.get(b) or {ex: b for ex in ("NSE", "BSE") if (ex, b) in codes()["tok"]}
         if not m:
             miss.append(r.get("company_name") or r.get("isin") or "unknown")
             continue
