@@ -29,7 +29,7 @@ ALLOWED = {("POST", "/access-token"), ("PUT", "/fetch-ltp"), ("GET", "/portfolio
 HOME = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "UBRDesk"
 KEYS, TOKEN, MASTER = HOME / "investright.env", HOME / "investright_token.json", HOME / "investright_master.csv"
 UA = {"User-Agent": "Mozilla/5.0"}
-BATCH = 50               # stocks per price request
+BATCH = 10               # stocks per price request: the service refuses more ("maximum 10 items allowed")
 MIN_GAP = 4              # seconds: a price younger than this is served from memory
 LOGIN_WINDOW = 15 * 60   # a login must come back within this time
 
@@ -124,7 +124,7 @@ def _call(method: str, path: str, params: dict | None = None, body: dict | None 
         disconnect()
         _error = "The InvestRight login has expired. Log in again."
         raise BrokerError(_error)
-    if r.status_code != 200:
+    if not 200 <= r.status_code < 300:               # a login answers 201 Created
         try:
             _reply = str(r.json().get("error", ""))[:80]
         except (ValueError, AttributeError):
@@ -208,8 +208,17 @@ def _master_text() -> str:
         raise BrokerError("Could not download InvestRight's stock-code list.") from None
 
 
+def _base(sid: str) -> str:
+    """TRELTDEQNR in the stock list is TRELTDEQ in holdings, and RKFAL is RKFALSM."""
+    sid = sid.strip().upper()
+    for suf in ("EQNR", "EQ", "SM", "ST"):
+        if sid.endswith(suf) and len(sid) > len(suf) + 1:
+            return sid[:-len(suf)]
+    return sid
+
+
 def codes() -> dict:
-    """{'tok': {(exchange, symbol): token}, 'sec': {security_id: {exchange: symbol}}}"""
+    """{'tok': {(exchange, symbol): token}, 'sec': {base of security_id: {exchange: symbol}}}"""
     global _map
     with _lock:
         if _map is None:
@@ -221,9 +230,14 @@ def codes() -> dict:
                 # bonds and fund units are filed under the company's own symbol: RECLTD is also REC826N8NR
                 if not sy or not k.isdigit() or (sid.endswith("NR") and not sid.endswith("EQNR")):
                     continue
-                tok.setdefault((ex, sy), []).append(k)
-                sec.setdefault(sid, {})[ex] = sy
-            tok = {a: b[0] for a, b in tok.items() if len(set(b)) == 1}      # still unclear: leave it on Yahoo
+                tok.setdefault((ex, sy), []).append((k, sid))
+                sec.setdefault(_base(sid), {})[ex] = sy
+            pick = {}
+            for a, b in tok.items():
+                eq = [x for x in b if x[1].endswith("EQNR")] or b               # MUTHOOTFIN: the share, not its bond
+                if len({x[0] for x in eq}) == 1:                                # still unclear: leave it on Yahoo
+                    pick[a] = eq[0][0]
+            tok = pick
             _map = {"tok": tok, "sec": sec}
         return _map
 
@@ -276,7 +290,8 @@ def holdings() -> tuple[list[dict], list[str]]:
             q = 0
         if q <= 0:
             continue
-        m = sec.get(r.get("security_id") or "")
+        b = _base(r.get("security_id") or "")
+        m = sec.get(b) or {ex: b for ex in ("NSE", "BSE") if (ex, b) in codes()["tok"]}
         if not m:
             miss.append(r.get("company_name") or r.get("isin") or "unknown")
             continue
