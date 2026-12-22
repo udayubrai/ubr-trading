@@ -153,3 +153,18 @@ set the `PY` environment variable to use another Python.
 * Yahoo Finance end-of-day data can lag or be wrong. Check prices on your broker before ordering.
 * Momentum has sharp losing spells (March 2026: −12.8% in one month). Size this system so a −30% drop is bearable.
 * Educational tool, not investment advice.
+
+## Live prices from HDFC Securities InvestRight (optional, read only)
+
+Press **Live prices** at the top of UBR Desk and follow the three steps:
+
+1. Sign in at https://developer.hdfcsec.com/ and create an app. Redirect / callback URL: `http://127.0.0.1:8765/investright/callback`
+2. **Open the key file**, paste the API key and secret, save and close.
+3. **Log in to InvestRight** on HDFC's own page, once each trading day.
+
+Prices for the open list refresh every 5 seconds while the market is open. Chart history, indices and any stock
+InvestRight does not list stay on Yahoo. A live price more than 25% away from Yahoo's last price is not shown.
+**Update my holdings** copies quantity and average cost into Invest Right > Equity portfolio and never removes a stock.
+
+`investright.py` can only finish a login, read prices and read holdings; it has no order code. The key, secret and
+day token are kept in `%LOCALAPPDATA%\UBRDesk`, outside this folder. The day token is a login: do not share that folder.

@@ -17,3 +17,8 @@ __pycache__/
 venv/
 desk_data.json
 desk_data.tmp
+
+# API keys (kept in %LOCALAPPDATA%\UBRDesk, never here)
+*.env
+.env*
+investright_token.json

@@ -10,6 +10,7 @@ import json
 from urllib.parse import unquote
 import os
 import pickle
+import subprocess
 import threading
 import webbrowser
 from datetime import date, datetime
@@ -21,6 +22,7 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+import investright as IR
 from data import slot
 
 ROOT = Path(__file__).parent
@@ -273,6 +275,63 @@ def quotes(tickers: list[str]) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------ InvestRight (read only)
+def live(tickers: list[str]) -> dict:
+    """Live prices from InvestRight. A price far from Yahoo's last one is held back: it may be the wrong security."""
+    if not IR.token():
+        return {"connected": False, "prices": {}, "held": []}
+    got, D, ok, held = IR.ltp(tickers), daily(tickers), {}, []
+    for t, x in got.items():
+        df = D.get(t)
+        ref = float(df.Close.iloc[-1]) if df is not None and len(df) else None
+        if ref and abs(x["ltp"] / ref - 1) > 0.25:
+            held.append(t)
+        else:
+            ok[t] = x
+    return {"connected": True, "prices": ok, "held": held, "time": datetime.now().strftime("%H:%M:%S")}
+
+
+def sync_holdings() -> dict:
+    """Copy quantity and average cost from InvestRight into Invest Right > Equity portfolio. Never removes a stock."""
+    rows, miss = IR.holdings()
+    if not rows:
+        raise IR.BrokerError("InvestRight returned no holdings, so the list was left as it is.")
+    found = {}
+    with LOCK:
+        have = {IR.code_for(i["t"]): i["t"] for f in load_store()["folders"] for l in f["lists"] for i in l["items"] if IR.code_for(i["t"])}
+    for r in rows:                                     # may search Yahoo, so done outside the lock
+        code = IR.code_for(r["sym"] + (".NS" if r["ex"] == "NSE" else ".BO"))
+        t = have.get(code) if code else None
+        if not t:
+            suf = [".NS", "-SM.NS", "-ST.NS"] if r["ex"] == "NSE" else [".BO"]
+            hits = {h["t"] for h in search(r["sym"])}
+            t = next((r["sym"] + s for s in suf if r["sym"] + s in hits), r["sym"] + suf[0])
+        found[t] = r
+    with LOCK:
+        st = load_store()
+        f = next((x for x in st["folders"] if x["name"] == "Invest Right"), None)
+        if f is None:
+            f = {"name": "Invest Right", "lists": []}
+            st["folders"].insert(1, f)
+            if st.get("active", [0, 0])[0] >= 1:
+                st["active"][0] += 1
+        l = next((x for x in f["lists"] if x["name"] == "Equity portfolio"), None)
+        if l is None:
+            l = {"name": "Equity portfolio", "items": []}
+            f["lists"].append(l)
+        old, new, chg = {i["t"]: i for i in l["items"]}, [], 0
+        for t, r in found.items():
+            if t in old:
+                chg += (old[t].get("qty"), old[t].get("price")) != (r["qty"], r["price"])
+                old[t].update(qty=r["qty"], price=r["price"])
+            else:
+                new.append(t)
+                l["items"].append(dict(t=t, added=date.today().isoformat(), price=r["price"], qty=r["qty"]))
+        st["rev"] = st.get("rev", 0) + 1
+        save_store(st)
+    return {"n": len(found), "changed": chg, "new": new, "gone": [t for t in old if t not in found], "unmatched": miss}
+
+
 # ------------------------------------------------------------------------------------------ store
 def load_store() -> dict:
     if STORE.exists():
@@ -439,6 +498,31 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == "/api/ping":
                 return self._send(200, {"app": "ubr-desk"})
+            if u.path == "/api/live":
+                return self._send(200, live([norm(t) for t in q.get("t", "").split(",") if t.strip()][:300]))
+            if u.path == "/api/broker":
+                return self._send(200, IR.status())
+            if u.path == "/investright/login":
+                try:
+                    to = IR.login_url()
+                except IR.BrokerError as e:
+                    IR._error, to = str(e), "/?live=failed"
+                self.send_response(302)
+                self.send_header("Location", to)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
+            if u.path == "/investright/callback":
+                try:
+                    IR.finish_login(IR.request_token_from(self.path))
+                    to = "/?live=ok"
+                except IR.BrokerError as e:
+                    IR._error = str(e)
+                    to = "/?live=failed"
+                self.send_response(302)                  # leave the page whose address holds the token
+                self.send_header("Location", to)
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
             if u.path == "/api/store":
                 return self._send(200, load_store())
             if u.path == "/api/search":
@@ -478,6 +562,17 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/rules/run":
                 start_run("lists")
                 return self._send(200, {"running": True})
+            if u.path == "/api/broker/keys":             # opens on this PC, so the keys never pass through the browser
+                subprocess.Popen(["notepad.exe", str(IR.ensure_keys_file())])
+                return self._send(200, {"ok": True})
+            if u.path == "/api/broker/token":
+                IR.finish_login(IR.request_token_from(body.get("text", "")))
+                return self._send(200, IR.status())
+            if u.path == "/api/broker/logout":
+                IR.disconnect()
+                return self._send(200, IR.status())
+            if u.path == "/api/broker/sync":
+                return self._send(200, sync_holdings())
             if u.path == "/api/quit":
                 threading.Thread(target=self.server.shutdown, daemon=True).start()
                 return self._send(200, {"ok": True})
