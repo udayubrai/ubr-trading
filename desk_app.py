@@ -118,6 +118,22 @@ def forming(last: pd.Timestamp, tf: str) -> bool:
     return last.normalize() == today and not done
 
 
+def daily_from_hourly(t: str) -> pd.DataFrame:
+    """Yahoo has no daily history for many SME-board stocks, only hourly bars: build the days from those."""
+    h = hourly(t)
+    if not len(h):
+        return pd.DataFrame()
+    d = h.groupby(h.index.normalize()).agg(Open=("Open", "first"), High=("High", "max"), Low=("Low", "min"),
+                                           Close=("Close", "last"), Volume=("Volume", "sum"))
+    try:                                                # the official daily bars, where there are any
+        x = _clean(yf.download(t, period="5d", interval="1d", auto_adjust=True, progress=False))
+        x.index = pd.DatetimeIndex(x.index).tz_localize(None).normalize()
+        d = pd.concat([d[~d.index.isin(x.index)], x]).sort_index()
+    except Exception:
+        pass
+    return d
+
+
 def daily(tickers: list[str]) -> dict:
     """10 years of daily bars per ticker, cached in memory and on disk (refreshed after the close)."""
     today = slot()
@@ -143,6 +159,8 @@ def daily(tickers: list[str]) -> dict:
                 df = _clean(raw[t] if len(part) > 1 else raw) if raw is not None else pd.DataFrame()
             except (KeyError, ValueError):
                 df = pd.DataFrame()
+            if len(df) < 5 and t.endswith(("-SM.NS", "-ST.NS")):
+                df = daily_from_hourly(t)
             out[t] = df
             if len(df):                                 # don't remember failures, so a retry can succeed
                 MEM[("d", t, today)] = df
@@ -160,7 +178,10 @@ def hourly(t: str) -> pd.DataFrame:
         MEM[k] = pickle.loads(f.read_bytes())
         return MEM[k]
     try:
-        df = _clean(yf.download(t, period="730d", interval="60m", auto_adjust=True, progress=False))
+        for per in ("730d", "3mo", "1mo"):              # some SME stocks refuse the long period
+            df = _clean(yf.download(t, period=per, interval="60m", auto_adjust=True, progress=False))
+            if len(df):
+                break
     except Exception:
         df = pd.DataFrame()
     if len(df) and df.index.tz is not None:

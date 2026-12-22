@@ -368,7 +368,7 @@ function renderDet(){const d=$('#det');if(!sym){d.innerHTML='';return;}const q=Q
    <div><small>1 year</small>${pct(q.y1)}</div><div><small>From 52W high</small>${pct(q.hi52)}</div><div><small>RSI 14</small>${fmt(q.rsi,1)}</div>
    <div><small>vs SMA 50</small>${pct(q.sma50)}</div><div><small>vs SMA 200</small>${pct(q.sma200)}</div><div><small>Volume vs 20d</small>${q.volx==null?'–':fmt(q.volx,1)+'×'}</div></div>
    ${RULES[sym]?`<div style="margin-top:8px">${rulePill(sym)} <span class="mut">${esc(RULES[sym].why)}</span></div>`:''}
-   ${it?`<div class="kv" style="grid-template-columns:1fr 1fr"><div><small>Added</small>${it.added}${it.price?' @ '+fmt(it.price):''}</div><div><small>Since added</small>${pct(since)}</div></div>`:''}
+   ${it?`<div class="kv" style="grid-template-columns:1fr 1fr">${it.qty?`<div><small>Your holding</small>${fmt(it.qty,0)} @ ${fmt(it.price)} avg</div><div><small>Profit / loss</small>${pct(since)} <span class="mut">${q.last?(q.last<it.price?"−":"+")+"₹"+fmt(Math.abs(q.last-it.price)*it.qty,0):""}</span></div>`:`<div><small>Added</small>${it.added}${it.price?' @ '+fmt(it.price):''}</div><div><small>Since added</small>${pct(since)}</div>`}</div>`:''}
    <div style="margin-top:10px;display:flex;gap:6px">${it?`<select id="cp"><option value="">Copy to list…</option>${other.join('')}</select>`:`<button class="tb" id="addCur" style="background:var(--blue);color:#fff">＋ Add to this list</button>`}</div>`;
   const cp=$('#cp');if(cp)cp.onchange=()=>{if(!cp.value)return;const [f,l]=cp.value.split(',').map(Number);const L=ST.folders[f].lists[l];
     if(!L.items.some(x=>x.t===sym))L.items.push({t:sym,added:TODAY,price:Q[sym]?.last??null});save();renderTree();status(`Copied ${short(sym)} to ${L.name}`);cp.value='';};
@@ -421,7 +421,7 @@ document.addEventListener('mousedown',e=>{const m=$('#indMenu');if(!m.classList.
 function renderTable(){const L=curList(),t=$('#tableView');const rows=L.items.map(it=>{const q=Q[it.t]||{};return {it,q,since:it.price&&q.last?(q.last/it.price-1)*100:null};});
   const cols=[['Symbol',r=>r.it.t,r=>`<b>${esc(short(r.it.t))}</b>`],['Name',r=>r.q.n||'',r=>`<span class="mut">${esc((r.q.n||'').slice(0,28))}</span>`],
     ['Last',r=>r.q.last,r=>fmt(r.q.last)],['1D',r=>r.q.d1,r=>pct(r.q.d1)],['1W',r=>r.q.w1,r=>pct(r.q.w1)],['1M',r=>r.q.m1,r=>pct(r.q.m1)],
-    ['3M',r=>r.q.m3,r=>pct(r.q.m3)],['1Y',r=>r.q.y1,r=>pct(r.q.y1)],['Since added',r=>r.since,r=>pct(r.since)+`<br><span class="mut" style="font-size:11px">${r.it.added}</span>`],
+    ['3M',r=>r.q.m3,r=>pct(r.q.m3)],['1Y',r=>r.q.y1,r=>pct(r.q.y1)],['Since added',r=>r.since,r=>pct(r.since)+`<br><span class="mut" style="font-size:11px">${r.it.qty?fmt(r.it.qty,0)+' @ '+fmt(r.it.price)+' avg':r.it.added}</span>`],
     ['RSI',r=>r.q.rsi,r=>{const x=r.q.rsi;return x==null?'–':`<span class="${x>=70?'dn':x<=30?'up':''}">${fmt(x,1)}</span>`;}],
     ['vs SMA50',r=>r.q.sma50,r=>pct(r.q.sma50)],['vs SMA200',r=>r.q.sma200,r=>pct(r.q.sma200)],['From 52W high',r=>r.q.hi52,r=>pct(r.q.hi52)],
     ['Rules',r=>['BUY','NEAR','WAIT','NO SCORE','AVOID'].indexOf((RULES[r.it.t]||{}).v),r=>rulePill(r.it.t)],
