@@ -393,6 +393,8 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
+            if u.path == "/api/ping":
+                return self._send(200, {"app": "ubr-desk"})
             if u.path == "/api/store":
                 return self._send(200, load_store())
             if u.path == "/api/search":
@@ -432,6 +434,9 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/rules/run":
                 start_run("lists")
                 return self._send(200, {"running": True})
+            if u.path == "/api/quit":
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return self._send(200, {"ok": True})
             if u.path == "/api/run":
                 start_run(body["key"])
                 return self._send(200, {"running": True})
@@ -450,17 +455,66 @@ class H(BaseHTTPRequestHandler):
             return self._send(500, {"error": str(e)})
 
 
+def is_up(port) -> bool:
+    from urllib.request import urlopen
+    try:
+        with urlopen(f"http://{HOST}:{port}/api/ping", timeout=2) as r:
+            return json.load(r).get("app") == "ubr-desk"
+    except Exception:
+        return False
+
+
+def start_background(port, open_page=True) -> int:
+    """Start the server with no window (closing a console can't stop it), wait until it answers, open the page."""
+    import subprocess
+    import sys
+    import time
+    url, log = f"http://{HOST}:{port}/", CACHE / "server.log"
+    if not is_up(port):
+        exe = Path(sys.executable).with_name("pythonw.exe")
+        cmd = [str(exe if exe.exists() else sys.executable), str(ROOT / "desk_app.py"), "--no-open", "--port", str(port)]
+        flags = 0x00000008 | 0x00000200                    # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+        with open(log, "w", encoding="utf-8") as f:
+            kw = dict(cwd=ROOT, stdin=subprocess.DEVNULL, stdout=f, stderr=f, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            try:                                            # leave the launcher's job, so it outlives whatever started it
+                pr = subprocess.Popen(cmd, creationflags=flags | 0x01000000, **kw)
+            except OSError:
+                pr = subprocess.Popen(cmd, creationflags=flags, **kw)
+        print("Starting UBR Desk...", flush=True)
+        for _ in range(120):
+            if is_up(port):
+                break
+            if pr.poll() is not None:
+                break
+            time.sleep(0.5)
+        if not is_up(port):
+            print("UBR Desk did not start. Last lines of the log:\n" + "\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-12:]))
+            return 1
+    print(f"UBR Desk is running at {url}  (in the background; you can close this window)")
+    if open_page:
+        webbrowser.open(url)
+    return 0
+
+
 def main():
     global PORT
     import argparse
     ap = argparse.ArgumentParser()
+    ap.add_argument("--start", action="store_true", help="run in the background with no window, then open the page")
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--port", type=int, default=PORT)
     a = ap.parse_args()
     PORT = a.port
-    srv = ThreadingHTTPServer((HOST, PORT), H)
+    if a.start:
+        raise SystemExit(start_background(PORT, not a.no_open))
     url = f"http://{HOST}:{PORT}/"
-    print(f"UBR Desk running at {url}  (close this window to stop)")
+    if is_up(PORT):                                         # Windows would let two servers share the port
+        print(f"UBR Desk is already running at {url}")
+        if not a.no_open:
+            webbrowser.open(url)
+        return
+    srv = ThreadingHTTPServer((HOST, PORT), H)
+    print(f"UBR Desk running at {url}", flush=True)
     if not a.no_open:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     srv.serve_forever()

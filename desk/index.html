@@ -99,9 +99,11 @@ table.tt{border-collapse:collapse;width:100%;font-size:12.5px}
 .wl{background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:11px 13px;cursor:pointer}.wl:hover{border-color:var(--blue)}
 .wl .f{font-size:11px;color:var(--mut)}.wl .n{font-size:15px;color:#fff;font-weight:600;margin:2px 0 6px}
 .wl .m{display:flex;gap:10px;font-size:12px;color:var(--mut)}.wl .m b{color:var(--txt)}
+#offline{position:fixed;top:0;left:0;right:0;z-index:99;background:#f23645;color:#fff;padding:11px 16px;text-align:center;font-size:14px}#offline.hidden{display:none}
 </style>
 </head>
 <body>
+<div id="offline" class="hidden">⚠ UBR Desk is not running, so nothing here will open. Double-click <b>0 - START HERE - UBR Desk.bat</b>; this page reconnects by itself.</div>
 <div id="app">
   <header id="top">
     <span class="logo">UBR</span>
@@ -425,7 +427,7 @@ async function renderHome(reload=true){if(reload)await loadReports();quotesAll()
   const now=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
   const month=new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'});
   const mp=ST.folders.find(f=>f.name==='Monthly picks');const hasMonth=mp&&mp.lists.some(l=>l.name===month);
-  let H=`<div class="hh"><h1>🏠 UBR Desk</h1><span class="mut">${now}</span><span class="mk" style="background:${mc}33;color:${mc}">${mt}</span><span class="mut">${mh}</span></div>
+  let H=`<div class="hh"><h1>🏠 UBR Desk</h1><span class="mut">${now}</span><span class="mk" style="background:${mc}33;color:${mc}">${mt}</span><span class="mut">${mh}</span><button class="btn2 g" id="quitApp" title="Stops the background app">⏻ Stop app</button></div>
   <div class="hsec">Daily routine</div><div class="route">
    <div><b><i>1</i>After 3:30 pm</b>▶ Run <b style="display:inline">Quality Accumulator</b> below, then Open it.</div>
    <div><b><i>2</i>Place orders yourself</b>Use the BUY / ADD / SELL table and limit prices in Kite. Nothing is ordered automatically.</div>
@@ -454,12 +456,18 @@ async function renderHome(reload=true){if(reload)await loadReports();quotesAll()
     const r=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:b.dataset.run})});
     if(!r.ok)status('run failed: '+(await r.json()).error);renderHome();});
   h.querySelectorAll('[data-hist]').forEach(sel=>sel.onchange=()=>{if(sel.value)window.open('/reports/'+encodeURIComponent(sel.value),'_blank');sel.value='';});
+  $('#quitApp').onclick=async()=>{if(confirm('Stop UBR Desk? Start it again with 0 - START HERE - UBR Desk.bat')){await fetch('/api/quit',{method:'POST',body:'{}'});ping();}};
   $('#mkMonth').onclick=async()=>{const b=$('#mkMonth');b.disabled=true;b.textContent='⏳ ranking ~300 mid & small caps…';
     const r=await fetch('/api/monthly',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const j=await r.json();
     if(!r.ok){status('failed: '+j.error);renderHome();return;}
     ST=await api('/api/store');ST.prefs=ST.prefs||{};ST.active=[j.fi,j.li];save();renderSide();status(`${j.list}: ${j.n} stocks (${j.added} new)`);
     await loadQuotes();renderHome();};
 }
+
+// ---- say so when the app's server is stopped, and reload when it is back
+let wasDown=false;async function ping(){let up=false;try{up=(await fetch('/api/ping',{cache:'no-store'})).ok;}catch(e){}
+  $('#offline').classList.toggle('hidden',up);if(up&&wasDown)location.reload();wasDown=!up;}
+setInterval(ping,5000);
 
 // ============================================================================ boot
 TFS.forEach(t=>{const b=el('button','tb'+(t===tf?' on':''),t);b.dataset.tf=t;b.onclick=()=>{tf=t;ST.prefs.tf=t;save();document.querySelectorAll('#tfs .tb').forEach(x=>x.classList.toggle('on',x.dataset.tf===t));drawChart();};$('#tfs').append(b);});

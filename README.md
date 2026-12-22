@@ -8,7 +8,7 @@ for every watchlist (1-week change, since-added return, BUY count). The numbered
 Folders: Portfolio · Monthly picks · Ideas · Screener lists · Indices · Archive.
 
 Double-click **`0 - START HERE - UBR Desk.bat`**. It opens http://127.0.0.1:8765 in your browser (only this PC can reach it);
-keep the black window open while you use it.
+it runs in the background, so the small window closes by itself. **⏻ Stop app** on Home stops it; after restarting the PC, double-click again.
 * **Folders → watchlists → any number of stocks.** Click the list name (top right) for the folder tree: create, rename,
   move or delete folders and lists. Add stocks with the box under it (NSE, BSE `CFF.BO`, indices `^NSEI`).
 * **Charts:** candles, volume, timeframes 1h, 4h, 1D, 1W, 1M. **ƒx Indicators:** SMA ×3, EMA ×2, Bollinger Bands,
