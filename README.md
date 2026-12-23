@@ -176,3 +176,13 @@ day token are kept in `%LOCALAPPDATA%\UBRDesk`, outside this folder. The day tok
 The **Levels** button above the chart switches between three views. **Simple** (default) shows only the zone the price
 is in, the nearest support, the nearest resistance and, when price is at support, the "wrong below" level.
 **Detailed** adds every zone, market structure, supply and demand, volume profile and anchored VWAP. The levels are the same in both.
+
+### Skip the copy and paste (one-time setup)
+
+`docs/index.html` is a small page that hands HDFC's one-time login code straight back to UBR Desk on the same PC.
+
+1. Push this repo. On GitHub: Settings > Pages > Deploy from a branch > `main` and `/docs` > Save.
+2. Wait until `https://<your-user>.github.io/<repo>/` shows "UBR Desk".
+3. In HDFC's My Apps, set that address as the app's Redirect URL.
+
+You still sign in with your password and OTP yourself. The code cannot be used without your API secret, which stays on your PC.

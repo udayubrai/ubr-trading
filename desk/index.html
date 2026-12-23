@@ -563,13 +563,13 @@ function liveBox(msg){const b=$('#liveBox');b.classList.remove('hidden');
      <button class="btn2" id="lbSync">Update my holdings from InvestRight</button> <button class="btn2" id="lbOut">Disconnect</button>`:
    `${BRK.keys?'<p>Log in once each trading day. Until then, prices come from Yahoo.</p>':''}<ol>${BRK.keys?'':setup}
      <li><button class="btn2" id="lbIn" ${BRK.keys?'':'disabled'}>Log in to InvestRight</button> <span class="mut">Sign in on the page titled with your app's name.</span></li>
-     <li>You land on your redirect page. Copy its <b>whole address</b> and paste it here straight away:<br>
+     <li>With the hand-back page set up, you are done: this connects by itself. Otherwise copy the <b>whole address</b> of the page you land on and paste it here straight away:<br>
      <input id="lbT" type="password" autocomplete="off" placeholder="paste the address here"> <button class="btn2" id="lbTok">Finish login</button></li></ol>
      ${BRK.keys?`<details><summary class="mut">Change the API keys</summary><ol>${setup}</ol></details>`:''}`}</div>`;
   $('#lbX').onclick=()=>{b.classList.add('hidden');b.innerHTML='';};
   const on=(i,f)=>{const x=$(i);if(x)x.onclick=async()=>{x.disabled=true;try{await f();}catch(e){liveBox(e.message);}x.disabled=false;};};
   on('#lbKeys',async()=>{await post('/api/broker/keys');const w=setInterval(async()=>{if(b.classList.contains('hidden')||BRK.connected){clearInterval(w);return;}const s=await api('/api/broker');if(s.keys!==BRK.keys){BRK=s;clearInterval(w);liveBox();}},2000);});
-  on('#lbIn',async()=>{window.open('/investright/login','_blank','noopener');});
+  on('#lbIn',async()=>{window.open('/investright/login','_blank','noopener');let n=0;const w=setInterval(async()=>{if(++n>300||b.classList.contains('hidden')){clearInterval(w);return;}try{const s=await api('/api/broker');if(s.connected){clearInterval(w);BRK=s;liveErr='';liveBox();liveTick(true);}}catch(e){}},3000);});
   on('#lbTok',async()=>{BRK=await post('/api/broker/token',{text:$('#lbT').value});liveErr='';liveBox();liveTick(true);});
   if($('#lbT'))$('#lbT').onpaste=()=>setTimeout(()=>{if(/request_?token=/i.test($('#lbT').value))$('#lbTok').click();},50);
   on('#lbOut',async()=>{BRK=await post('/api/broker/logout');liveErr='';liveLook();liveBox();loadQuotes(true);});

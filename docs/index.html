@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>UBR Desk login</title>
+<style>body{background:#131722;color:#d1d4dc;font:16px/1.6 'Trebuchet MS',sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;padding:0 20px;text-align:center}a{color:#5b9cf6}</style></head>
+<body><div><h2 id="h">UBR Desk</h2><p id="p">Nothing to do here. Start the login from UBR Desk.</p></div>
+<script>
+// Hands HDFC's one-time login code to UBR Desk on this same PC. The target is fixed; nothing is stored or sent anywhere else.
+(function () {
+  var q = new URLSearchParams(location.search), t = q.get('requestToken') || q.get('request_token') || '';
+  if (!/^[A-Za-z0-9._~+\/=-]{8,200}$/.test(t)) return;
+  var to = 'http://127.0.0.1:8765/investright/callback?requestToken=' + encodeURIComponent(t);
+  document.getElementById('h').textContent = 'Signed in. Returning to UBR Desk…';
+  var a = document.createElement('a'); a.href = to; a.textContent = 'Click here if nothing happens';
+  var p = document.getElementById('p'); p.textContent = ''; p.appendChild(a);
+  location.replace(to);
+})();
+</script></body></html>
